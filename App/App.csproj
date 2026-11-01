@@ -31,4 +31,9 @@
   <ItemGroup>
     <AvaloniaResource Include="Assets\logo.ico" />
   </ItemGroup>
+
+  <ItemGroup>
+    <Folder Include="Assets\NormalMaps\" />
+    <Folder Include="Assets\Textures\" />
+  </ItemGroup>
 </Project>
