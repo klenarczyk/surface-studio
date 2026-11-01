@@ -2,7 +2,7 @@
 
 namespace Core.Model;
 
-public sealed class Light
+public class Light
 {
     public Vector3 Position { get; set; }
 

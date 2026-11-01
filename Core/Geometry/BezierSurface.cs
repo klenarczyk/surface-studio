@@ -2,7 +2,7 @@
 
 namespace Core.Geometry;
 
-public sealed class BezierSurface
+public class BezierSurface
 {
     public Vector3[,] ControlPoints { get; }
 

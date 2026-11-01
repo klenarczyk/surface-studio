@@ -63,9 +63,21 @@
                 BorderThickness="0,1,0,0"
                 Padding="10,5">
 
-            <TextBlock Text="Surfaces: 0  |  Triangles: 0"
-                       HorizontalAlignment="Right"
-                       Foreground="#697386" FontSize="11"/>
+            <StackPanel Orientation="Horizontal"
+                        HorizontalAlignment="Right"
+                        Spacing="18">
+
+                <TextBlock x:Name="SurfaceCountText"
+                           Text="Surfaces: 0"
+                           Foreground="#697386"
+                           FontSize="11"/>
+
+                <TextBlock x:Name="TriangleCountText"
+                           Text="Triangles: 0"
+                           Foreground="#697386"
+                           FontSize="11"/>
+
+            </StackPanel>
         </Border>
 
     </Grid>

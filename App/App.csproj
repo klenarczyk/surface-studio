@@ -30,6 +30,9 @@
 
   <ItemGroup>
     <AvaloniaResource Include="Assets\logo.ico" />
+    <Content Include="Assets\surfaces.txt">
+      <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
+    </Content>
   </ItemGroup>
 
   <ItemGroup>

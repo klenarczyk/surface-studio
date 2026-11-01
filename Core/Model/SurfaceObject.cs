@@ -2,7 +2,7 @@
 
 namespace Core.Model;
 
-public sealed class SurfaceObject(BezierSurface surface)
+public class SurfaceObject(BezierSurface surface)
 {
     public BezierSurface Surface { get; } = surface;
     

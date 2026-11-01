@@ -2,7 +2,7 @@
 
 namespace Core.Model;
 
-public sealed class Material
+public class Material
 {
     public Vector3 Color { get; set; } = Vector3.One;
 

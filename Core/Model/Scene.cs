@@ -15,7 +15,7 @@ public sealed class Scene
     public SceneSettings Settings { get; set; } = new();
 }
 
-public sealed class SceneSettings
+public class SceneSettings
 {
     public int TriangulationResolution { get; set; } = 10;
 

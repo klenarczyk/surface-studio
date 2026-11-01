@@ -2,7 +2,7 @@
 
 namespace Core.Geometry;
 
-public sealed class Vertex
+public class Vertex
 {
     public float U { get; }
     public float V { get; }
