@@ -6,7 +6,7 @@ public sealed class Scene
 {
     public List<SurfaceObject> Surfaces { get; } = [];
 
-    public Matrix4x4 Rotation { get; set; } = Matrix4x4.Identity;
+    public Quaternion Rotation { get; set; } = Quaternion.Identity;
 
     public Light Light { get; set; } = new();
 
