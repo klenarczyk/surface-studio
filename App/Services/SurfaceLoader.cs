@@ -20,31 +20,46 @@ public static class SurfaceLoader
 
         var index = 0;
         var lineNumber = 0;
+        var hasMoreContent = true;
 
         while (index < lines.Length)
         {
             var controlPoints = new Vector3[4, 4];
             
             for (var row = 0; row < 4; row ++)
-            for (var col = 0; col < 4; col++)
             {
-                string? pointLine = ReadNextContentLine(lines, ref index, ref lineNumber);
+                for (var col = 0; col < 4; col++)
+                {
+                    string? pointLine = ReadNextContentLine(lines, ref index, ref lineNumber);
 
-                if (pointLine == null)
-                    throw new FormatException("Unexpected end of file while reading surface.");
-                
-                string[] values = pointLine.Split((char[]?)null, StringSplitOptions.RemoveEmptyEntries);
+                    if (pointLine == null)
+                    {
+                        if (row != 0 || col != 0)
+                            throw new FormatException("Unexpected end of file while reading surface.");
 
-                if (values.Length != 3)
-                    throw new FormatException($"Invalid control point at line {lineNumber}.");
+                        hasMoreContent = false;
+                        break;
+                    }
 
-                float x = ParseCoordinate(values[0], lineNumber);
-                float y = ParseCoordinate(values[1], lineNumber);
-                float z = ParseCoordinate(values[2], lineNumber);
-                
-                controlPoints[row, col] = new Vector3(x, y, z);
+                    string[] values = pointLine.Split((char[]?)null, StringSplitOptions.RemoveEmptyEntries);
+
+                    if (values.Length != 3)
+                        throw new FormatException($"Invalid control point at line {lineNumber}. " +
+                                                  $"Expected exactly three coordinates.");
+
+                    float x = ParseCoordinate(values[0], lineNumber);
+                    float y = ParseCoordinate(values[1], lineNumber);
+                    float z = ParseCoordinate(values[2], lineNumber);
+
+                    controlPoints[row, col] = new Vector3(x, y, z);
+                }
+
+                if (!hasMoreContent) break;
             }
 
+            if (!hasMoreContent)
+                break;
+            
             var surface = new BezierSurface(controlPoints);
             
             var surfaceObject = new SurfaceObject(surface)
