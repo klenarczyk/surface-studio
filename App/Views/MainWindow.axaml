@@ -55,7 +55,35 @@
         </Border>
 
         <!-- Scene viewport -->
-        <controls:SceneControl Grid.Row="1" Grid.Column="1" />
+        <Border Grid.Row="1" Grid.Column="1"
+                Background="#F0F2F5" ClipToBounds="True">
+        
+            <Grid>
+                
+                <controls:SceneCanvas x:Name="Canvas" />
+                
+                <StackPanel x:Name="ErrorPanel" IsVisible="False"
+                            HorizontalAlignment="Center"
+                            VerticalAlignment="Center"
+                            Spacing="8">
+            
+                    <TextBlock Text="Unable to load the scene."
+                               HorizontalAlignment="Center"
+                               TextAlignment="Center" TextWrapping="Wrap"
+                               Foreground="#FF2C2C" FontSize="16" FontWeight="Bold"
+                               MaxWidth="500" Margin="24,0"/>
+            
+                    <TextBlock x:Name="ErrorMessage"
+                               HorizontalAlignment="Center"
+                               TextAlignment="Center" TextWrapping="Wrap"
+                               Foreground="#FF2C2C" FontSize="14"
+                               MaxWidth="500" Margin="24,0"/>
+                       
+                </StackPanel>
+                
+            </Grid>
+            
+        </Border>
 
         <!-- Status -->
         <Border Grid.Row="2" Grid.Column="0" Grid.ColumnSpan="2"

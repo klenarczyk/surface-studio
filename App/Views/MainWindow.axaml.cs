@@ -1,6 +1,5 @@
 using System;
 using System.IO;
-using System.Linq;
 using App.Services;
 using Avalonia.Controls;
 using Core.Model;
@@ -9,8 +8,6 @@ namespace App.Views;
 
 public partial class MainWindow : Window
 {
-    public Scene Scene { get; } = new();
-    
     public MainWindow()
     {
         InitializeComponent();
@@ -23,28 +20,37 @@ public partial class MainWindow : Window
     {
         try
         {
+            ErrorPanel.IsVisible = false;
+            Canvas.IsVisible = true;
+            
+            var scene = new Scene();
             string filePath = Path.Combine(AppContext.BaseDirectory, "Assets", "surfaces.txt");
 
             var surfaces = SurfaceLoader.Load(
                 filePath,
-                Scene.Settings.TriangulationResolution
+                scene.Settings.TriangulationResolution
             );
 
-            Scene.Surfaces.AddRange(surfaces);
+            scene.Surfaces.AddRange(surfaces);
+            
+            Canvas.Scene = scene;
             UpdateStatusBar();
         }
-        catch (Exception)
+        catch (Exception ex)
         {
-            SurfaceCountText.Text = "Surfaces: 0";
-            TriangleCountText.Text = "Triangles: 0";
+            Canvas.IsVisible = false;
+        
+            ErrorMessage.Text = ex.Message;
+            ErrorPanel.IsVisible = true;
             
-            // TODO: Display the error message in the Scene Viewport
+            SurfaceCountText.Text = "Surfaces: -";
+            TriangleCountText.Text = "Triangles: -";
         }
     }
 
     private void UpdateStatusBar()
     {
-        SurfaceCountText.Text = $"Surfaces: {Scene.Surfaces.Count}";
-        TriangleCountText.Text = $"Triangles: {Scene.Surfaces.Sum(s => s.Mesh.TriangleCount)}";
+        SurfaceCountText.Text = $"Surfaces: {Canvas.SurfaceCount}";
+        TriangleCountText.Text = $"Triangles: {Canvas.TriangleCount}";
     }
 }
