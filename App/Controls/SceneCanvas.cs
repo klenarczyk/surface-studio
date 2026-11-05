@@ -1,7 +1,5 @@
-﻿using System;
-using System.Collections.Generic;
-using System.Linq;
-using System.Numerics;
+﻿using System.Linq;
+using App.Rendering;
 using Avalonia;
 using Avalonia.Controls;
 using Avalonia.Input;
@@ -14,13 +12,14 @@ namespace App.Controls;
 public sealed class SceneCanvas : Control
 {
     private const float Sensitivity = 0.01f;
-    private static readonly Brush BackgroundBrush = new SolidColorBrush(Color.Parse("#F0F2F5"));
     
     public Scene? Scene { get; set { field = value; InvalidateVisual(); } }
 
     public int SurfaceCount => Scene?.Surfaces.Count ?? 0;
     public int TriangleCount => Scene?.Surfaces.Sum(s => s.Mesh.TriangleCount) ?? 0;
 
+    private readonly SceneRenderer _renderer = new();
+    
     private Point _lastMousePosition;
     private bool _isDragging;
 
@@ -35,87 +34,17 @@ public sealed class SceneCanvas : Control
     {
         base.Render(context);
 
-        context.FillRectangle(BackgroundBrush, Bounds);
-        
-        if (Bounds.Width <= 0 || Bounds.Height <= 0)
-            return;
-        
-        if (Scene is null || !Scene.Settings.ShowTriangleMesh)
-            return;
-        
-        var triangles = new List<(Vector3 A, Vector3 B, Vector3 C)>();
-
-        float minX = float.PositiveInfinity;
-        float minY = float.PositiveInfinity;
-        float maxX = float.NegativeInfinity;
-        float maxY = float.NegativeInfinity;
-
-        foreach (var surfaceObject in Scene.Surfaces)
-        foreach (var triangle in surfaceObject.Mesh.Triangles)
-        {
-            var a = triangle.A.Transformed.Position;
-            var b = triangle.B.Transformed.Position;
-            var c = triangle.C.Transformed.Position;
-
-            triangles.Add((a, b, c));
-
-            IncludePoint(a);
-            IncludePoint(b);
-            IncludePoint(c);
-        }
-
-        if (triangles.Count == 0)
+        if (Scene is null)
             return;
 
-        float sceneWidth = maxX - minX;
-        float sceneHeight = maxY - minY;
+        var width = (int)Bounds.Width;
+        var height = (int)Bounds.Height;
+
+        if (width <= 0 || height <= 0)
+            return;
         
-        sceneWidth = MathF.Max(sceneWidth, 0.0001f);
-        sceneHeight = MathF.Max(sceneHeight, 0.0001f);
-
-        const double margin = 20.0;
-
-        double availableWidth = Math.Max(1, Bounds.Width - margin * 2);
-        double availableHeight = Math.Max(1, Bounds.Height - margin * 2);
-        
-        double scale = Math.Min(
-            availableWidth / sceneWidth,
-            availableHeight / sceneHeight
-        );
-
-        double centerX = (minX + maxX) * 0.5;
-        double centerY = (minY + maxY) * 0.5;
-
-        var pen = new Pen(Brushes.Black);
-
-        foreach (var triangle in triangles)
-        {
-            var a = Project(triangle.A);
-            var b = Project(triangle.B);
-            var c = Project(triangle.C);
-
-            context.DrawLine(pen, a, b);
-            context.DrawLine(pen, b, c);
-            context.DrawLine(pen, c, a);
-        }
-
-        return;
-
-        void IncludePoint(Vector3 point)
-        {
-            minX = MathF.Min(minX, point.X);
-            minY = MathF.Min(minY, point.Y);
-            maxX = MathF.Max(maxX, point.X);
-            maxY = MathF.Max(maxY, point.Y);
-        }
-        
-        Point Project(Vector3 point)
-        {
-            double x = Bounds.Width * 0.5 + (point.X - centerX) * scale;
-            double y = Bounds.Height * 0.5 - (point.Y - centerY) * scale;
-
-            return new Point(x, y);
-        }
+        _renderer.Render(Scene, width, height);
+        _renderer.Draw(context, Bounds);
     }
     
     // ---
@@ -155,5 +84,13 @@ public sealed class SceneCanvas : Control
         _isDragging = false;
         e.Pointer.Capture(null);
         e.Handled = true;
+    }
+    
+    // ---
+
+    protected override void OnDetachedFromVisualTree(VisualTreeAttachmentEventArgs e)
+    {
+        base.OnDetachedFromVisualTree(e);
+        _renderer.Dispose();
     }
 }

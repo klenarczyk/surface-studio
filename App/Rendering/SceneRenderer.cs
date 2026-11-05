@@ -1,0 +1,109 @@
+﻿using System;
+using System.Linq;
+using System.Numerics;
+using Avalonia;
+using Avalonia.Media;
+using Core.Model;
+
+namespace App.Rendering;
+
+public class SceneRenderer : IDisposable
+{
+    private static readonly Color BackgroundColor = Color.Parse("#F0F2F5");
+    
+    private FrameBuffer? _frameBuffer;
+    private ZBuffer? _zBuffer;
+    private TriangleRasterizer? _rasterizer;
+    
+    public void Draw(DrawingContext context, Rect bounds)
+        => _frameBuffer?.Draw(context, bounds);
+    
+    public void Render(Scene scene, int width, int height)
+    {
+        if (width <= 0 || height <= 0)
+            return;
+
+        EnsureBuffers(width, height);
+        
+        _frameBuffer!.Clear(BackgroundColor);
+        _zBuffer!.Clear();
+        
+        var vertices = scene.Surfaces
+            .SelectMany(s => s.Mesh.Triangles)
+            .SelectMany(t => new[] { t.A, t.B, t.C })
+            .Distinct()
+            .ToList();
+
+        if (vertices.Count == 0)
+            return;
+
+        var min = vertices[0].Original.Position;
+        var max = min;
+        
+        foreach (var vertex in vertices)
+        {
+            min = Vector3.Min(min, vertex.Original.Position);
+            max = Vector3.Max(max, vertex.Original.Position);
+        }
+
+        var center = (min + max) / 2f;
+        float radius = (max - min).Length() / 2f;
+
+        if (radius < 1e-4)
+            return;
+
+        float scale = MathF.Min(_frameBuffer.Width, _frameBuffer.Height) * 0.45f / radius;
+
+        foreach (var surface in scene.Surfaces)
+        foreach (var triangle in surface.Mesh.Triangles)
+        {
+            var a = ProjectToScreen(triangle.A.Transformed.Position, center, scale);
+            var b = ProjectToScreen(triangle.B.Transformed.Position, center, scale);
+            var c = ProjectToScreen(triangle.C.Transformed.Position, center, scale);
+
+            if (scene.Settings.ShowFilledTriangles)
+            {
+                _rasterizer!.DrawTriangle(
+                    a, b, c,
+                    Colors.LightCoral
+                );
+            }
+        }
+
+        _frameBuffer.CopyPixelsToBitmap();
+    }
+    
+    public void Dispose()
+    {
+        _frameBuffer?.Dispose();
+        
+        _frameBuffer = null;
+        _zBuffer = null;
+        _rasterizer = null;
+    }
+    
+    // ---
+    
+    private void EnsureBuffers(int width, int height)
+    {
+        if (_frameBuffer is not null && _frameBuffer.Width == width && _frameBuffer.Height == height)
+            return;
+        
+        _frameBuffer?.Dispose();
+        
+        _frameBuffer = new FrameBuffer(width, height);
+        _zBuffer = new ZBuffer(width, height);
+        _rasterizer = new TriangleRasterizer(_frameBuffer, _zBuffer);
+    }
+    
+    private ScreenVertex ProjectToScreen(Vector3 position, Vector3 center, float scale)
+    {
+        var relative = position - center;
+
+        return new ScreenVertex(
+            _frameBuffer!.Width * 0.5f + relative.X * scale,
+            _frameBuffer.Height * 0.5f - relative.Y * scale,
+            relative.Z
+        );
+    }
+}
