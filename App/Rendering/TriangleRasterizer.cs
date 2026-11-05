@@ -50,6 +50,53 @@ public class TriangleRasterizer(FrameBuffer frameBuffer, ZBuffer depthBuffer)
         }
     }
     
+    public void DrawLine(ScreenVertex a, ScreenVertex b, Color color)
+    {
+        var x0 = (int)a.X;
+        var y0 = (int)a.Y;
+        var x1 = (int)b.X;
+        var y1 = (int)b.Y;
+        
+        float depth = a.Z;
+        
+        // Bresenham's algorithm
+        int dx = Math.Abs(x1 - x0);
+        int dy = -Math.Abs(y1 - y0);
+        
+        int sx = x0 < x1 ? 1 : -1;
+        int sy = y0 < y1 ? 1 : -1;
+
+        int error = dx + dy;
+
+        int steps = Math.Max(dx, -dy);
+        float depthStep = steps > 0 ? (b.Z - a.Z) / steps : 0f;
+        
+        while (true)
+        {
+            if (depthBuffer.TestDepth(x0, y0, depth - 1e-2f))
+                frameBuffer.SetPixel(x0, y0, color);
+
+            if (x0 == x1 && y0 == y1)
+                break;
+
+            int doubledError = 2 * error;
+
+            if (doubledError >= dy)
+            {
+                error += dy;
+                x0 += sx;
+            }
+
+            if (doubledError <= dx)
+            {
+                error += dx;
+                y0 += sy;
+            }
+
+            depth += depthStep;
+        }
+    }
+    
     private static float Edge(ScreenVertex a, ScreenVertex b, float x, float y)
         => (x - a.X) * (b.Y - a.Y) - (y - a.Y) * (b.X - a.X);
 }

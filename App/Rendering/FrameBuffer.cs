@@ -35,6 +35,15 @@ public class FrameBuffer : IDisposable
 
     public void Draw(DrawingContext context, Rect destination)
         => context.DrawImage(_bitmap, destination);
+
+    public Color GetPixel(int x, int y)
+    {
+        if (x < 0 || x >= Width) throw new ArgumentOutOfRangeException(nameof(x));
+        if (y < 0 || y >= Height) throw new ArgumentOutOfRangeException(nameof(y));
+        
+        int idx = (y * Width + x) * 4;
+        return Color.FromArgb(_pixels[idx + 3], _pixels[idx + 2], _pixels[idx], _pixels[idx + 1]);
+    }
     
     public void SetPixel(int x, int y, Color color)
     {

@@ -8,6 +8,7 @@
         Icon="/Assets/logo.ico"
         Width="1200" Height="800"
         MinWidth="900" MinHeight="600"
+        WindowStartupLocation="CenterScreen"
         Title="Surface Studio">
 
     <Grid RowDefinitions="Auto, *, Auto" ColumnDefinitions="260, *">

@@ -17,17 +17,17 @@ public class SceneRenderer : IDisposable
     
     public void Draw(DrawingContext context, Rect bounds)
         => _frameBuffer?.Draw(context, bounds);
-    
+
     public void Render(Scene scene, int width, int height)
     {
         if (width <= 0 || height <= 0)
             return;
 
         EnsureBuffers(width, height);
-        
+
         _frameBuffer!.Clear(BackgroundColor);
         _zBuffer!.Clear();
-        
+
         var vertices = scene.Surfaces
             .SelectMany(s => s.Mesh.Triangles)
             .SelectMany(t => new[] { t.A, t.B, t.C })
@@ -39,7 +39,7 @@ public class SceneRenderer : IDisposable
 
         var min = vertices[0].Original.Position;
         var max = min;
-        
+
         foreach (var vertex in vertices)
         {
             min = Vector3.Min(min, vertex.Original.Position);
@@ -54,15 +54,15 @@ public class SceneRenderer : IDisposable
 
         float scale = MathF.Min(_frameBuffer.Width, _frameBuffer.Height) * 0.45f / radius;
 
-        foreach (var surface in scene.Surfaces)
-        foreach (var triangle in surface.Mesh.Triangles)
+        if (scene.Settings.ShowFilledTriangles) 
         {
-            var a = ProjectToScreen(triangle.A.Transformed.Position, center, scale);
-            var b = ProjectToScreen(triangle.B.Transformed.Position, center, scale);
-            var c = ProjectToScreen(triangle.C.Transformed.Position, center, scale);
-
-            if (scene.Settings.ShowFilledTriangles)
+            foreach (var surface in scene.Surfaces)
+            foreach (var triangle in surface.Mesh.Triangles)
             {
+                var a = ProjectToScreen(triangle.A.Transformed.Position, center, scale);
+                var b = ProjectToScreen(triangle.B.Transformed.Position, center, scale);
+                var c = ProjectToScreen(triangle.C.Transformed.Position, center, scale);
+
                 _rasterizer!.DrawTriangle(
                     a, b, c,
                     Colors.LightCoral
@@ -70,6 +70,21 @@ public class SceneRenderer : IDisposable
             }
         }
 
+        if (scene.Settings.ShowTriangleMesh)
+        {
+            foreach (var surface in scene.Surfaces)
+            foreach (var triangle in surface.Mesh.Triangles)
+            {
+                var a = ProjectToScreen(triangle.A.Transformed.Position, center, scale);
+                var b = ProjectToScreen(triangle.B.Transformed.Position, center, scale);
+                var c = ProjectToScreen(triangle.C.Transformed.Position, center, scale);
+
+                _rasterizer!.DrawLine(a, b, Colors.Black);
+                _rasterizer.DrawLine(b, c, Colors.Black);
+                _rasterizer.DrawLine(c, a, Colors.Black);
+            }
+        }
+            
         _frameBuffer.CopyPixelsToBitmap();
     }
     
