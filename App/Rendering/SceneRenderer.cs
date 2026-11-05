@@ -35,7 +35,10 @@ public class SceneRenderer : IDisposable
             .ToList();
 
         if (vertices.Count == 0)
+        {
+            _frameBuffer.CopyPixelsToBitmap();
             return;
+        }
 
         var min = vertices[0].Original.Position;
         var max = min;
@@ -50,7 +53,10 @@ public class SceneRenderer : IDisposable
         float radius = (max - min).Length() / 2f;
 
         if (radius < 1e-4)
+        {
+            _frameBuffer.CopyPixelsToBitmap();
             return;
+        }
 
         float scale = MathF.Min(_frameBuffer.Width, _frameBuffer.Height) * 0.45f / radius;
 

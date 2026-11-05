@@ -2,6 +2,7 @@ using System;
 using System.IO;
 using App.Services;
 using Avalonia.Controls;
+using Avalonia.Interactivity;
 using Core.Model;
 
 namespace App.Views;
@@ -52,5 +53,18 @@ public partial class MainWindow : Window
     {
         SurfaceCountText.Text = $"Surfaces: {Canvas.SurfaceCount}";
         TriangleCountText.Text = $"Triangles: {Canvas.TriangleCount}";
+    }
+
+    private void OnDisplaySettingChanged(object? sender, RoutedEventArgs e)
+    {
+        if (Canvas.Scene is null) return;
+
+        var settings = Canvas.Scene.Settings;
+
+        settings.ShowBezierPolygons = ShowBezierPolygonsCheck.IsChecked == true;
+        settings.ShowTriangleMesh = ShowTriangleMeshCheck.IsChecked == true;
+        settings.ShowFilledTriangles = ShowFilledTrianglesCheck.IsChecked == true;
+        
+        Canvas.InvalidateVisual();
     }
 }

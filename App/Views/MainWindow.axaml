@@ -11,6 +11,20 @@
         WindowStartupLocation="CenterScreen"
         Title="Surface Studio">
 
+    <Window.Styles>
+        <Style Selector="CheckBox">
+            <Setter Property="FontSize" Value="12"/>
+            <Setter Property="Foreground" Value="#1e1e1e"/>
+            <Setter Property="VerticalContentAlignment" Value="Center"/>
+            <Setter Property="Padding" Value="4, 0, 0, 0"/>
+        </Style>
+
+        <Style Selector="CheckBox /template/ Border#NormalRectangle">
+            <Setter Property="MaxWidth" Value="16"/>
+            <Setter Property="MaxHeight" Value="16"/>
+        </Style>
+    </Window.Styles>
+    
     <Grid RowDefinitions="Auto, *, Auto" ColumnDefinitions="260, *">
 
         <!-- Menu -->
@@ -43,13 +57,38 @@
             
             <ScrollViewer VerticalScrollBarVisibility="Auto">
 
-                <StackPanel Margin="12" Spacing="10">
+                <StackPanel Margin="12" Spacing="7">
 
                     <TextBlock Text="SCENE SETTINGS"
-                               FontSize="11" FontWeight="Bold"
-                               Foreground="#697386"
-                               Margin="0,2,0,4"/>
+                               FontSize="12" FontWeight="Bold"
+                               Foreground="#697386" />
+                    
+                    <Separator Margin="0,2,0,12" Background="LightGray" />
+                    
+                    <StackPanel>
+                        
+                        <TextBlock Text="DISPLAY" 
+                                   FontSize="11" FontWeight="Bold"
+                                   Foreground="#697386"
+                                   Margin="0, 0, 0, 8"/>
 
+                        <CheckBox x:Name="ShowBezierPolygonsCheck"
+                                  Content="Bézier control polygons"
+                                  IsChecked="True"
+                                  IsCheckedChanged="OnDisplaySettingChanged" />
+
+                        <CheckBox x:Name="ShowTriangleMeshCheck"
+                                  Content="Triangle mesh"
+                                  IsChecked="True"
+                                  IsCheckedChanged="OnDisplaySettingChanged" />
+
+                        <CheckBox x:Name="ShowFilledTrianglesCheck"
+                                  Content="Filled triangles"
+                                  IsChecked="True"
+                                  IsCheckedChanged="OnDisplaySettingChanged" />
+                        
+                    </StackPanel>
+                    
                 </StackPanel>
             </ScrollViewer>
             
