@@ -2,7 +2,9 @@ using System;
 using System.IO;
 using App.Services;
 using Avalonia.Controls;
+using Avalonia.Controls.Primitives;
 using Avalonia.Interactivity;
+using Core.Algorithms;
 using Core.Model;
 
 namespace App.Views;
@@ -33,6 +35,8 @@ public partial class MainWindow : Window
             );
 
             scene.Surfaces.AddRange(surfaces);
+
+            ResolutionSlider.Value = Canvas.Scene?.Settings.TriangulationResolution ?? 10;
             
             Canvas.Scene = scene;
             UpdateStatusBar();
@@ -66,5 +70,25 @@ public partial class MainWindow : Window
         settings.ShowFilledTriangles = ShowFilledTrianglesCheck.IsChecked == true;
         
         Canvas.InvalidateVisual();
+    }
+
+    private void OnResolutionChanged(object? sender, RangeBaseValueChangedEventArgs e)
+    {
+        var resolution = (int)Math.Round(e.NewValue);
+        ResolutionValueText.Text = resolution.ToString();
+
+        var scene = Canvas.Scene;
+        if (scene is null)
+            return;
+        
+        scene.Settings.TriangulationResolution = resolution;
+
+        foreach (var surface in scene.Surfaces)
+            surface.Mesh = SurfaceTriangulator.Triangulate(surface.Surface, resolution);
+        
+        RotationController.UpdateTransformedVertices(scene);
+        
+        Canvas.InvalidateVisual();
+        UpdateStatusBar();
     }
 }
