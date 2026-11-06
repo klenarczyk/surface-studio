@@ -5,6 +5,7 @@ namespace Core.Geometry;
 public class BezierSurface
 {
     public Vector3[,] ControlPoints { get; }
+    public Vector3[,] TransformedControlPoints { get; }
 
     public BezierSurface(Vector3[,] controlPoints)
     {
@@ -12,6 +13,7 @@ public class BezierSurface
             throw new ArgumentException("A cubic Bezier surface requires 16 control points.");
         
         ControlPoints = controlPoints;
+        TransformedControlPoints = (Vector3[,])controlPoints.Clone();
     }
 
     // ---

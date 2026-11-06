@@ -20,10 +20,19 @@ public static class RotationController
 
     public static void UpdateTransformedVertices(Scene scene)
     {
+        foreach (var surface in scene.Surfaces)
+        {
+            var controlPoints = surface.Surface.ControlPoints;
+            var transformed = surface.Surface.TransformedControlPoints;
+            
+            for (var u = 0; u < 4; u++)
+            for (var v = 0; v < 4; v++)
+            {
+                transformed[u, v] = Vector3.Transform(controlPoints[u, v], scene.Rotation);
+            }
+        }
+        
         var vertices = GetUniqueVertices(scene);
-
-        if (vertices.Count == 0)
-            return;
         
         foreach (var vertex in vertices)
         {

@@ -80,7 +80,7 @@ public class SceneRenderer : IDisposable
                 );
             }
         }
-
+        
         if (scene.Settings.ShowTriangleMesh)
         {
             foreach (var surface in scene.Surfaces)
@@ -90,9 +90,33 @@ public class SceneRenderer : IDisposable
                 var b = ProjectToScreen(triangle.B.Transformed.Position, center, scale);
                 var c = ProjectToScreen(triangle.C.Transformed.Position, center, scale);
 
-                _rasterizer!.DrawLine(a, b, Colors.Black);
-                _rasterizer.DrawLine(b, c, Colors.Black);
-                _rasterizer.DrawLine(c, a, Colors.Black);
+                _rasterizer!.DrawLine(a, b, Colors.LightSlateGray);
+                _rasterizer.DrawLine(b, c, Colors.LightSlateGray);
+                _rasterizer.DrawLine(c, a, Colors.LightSlateGray);
+            }
+        }
+        
+        if (scene.Settings.ShowBezierPolygons)
+        {
+            foreach (var points in scene.Surfaces.Select(surface => surface.Surface.TransformedControlPoints))
+            {
+                for (var v = 0; v < 4; v++)
+                for (var u = 0; u < 3; u++)
+                {
+                    var a = ProjectToScreen(points[u, v], center, scale);
+                    var b = ProjectToScreen(points[u + 1, v], center, scale);
+                    
+                    _rasterizer!.DrawLine(a, b, Colors.DarkOrange);
+                }
+                
+                for (var u = 0; u < 4; u++)
+                for (var v = 0; v < 3; v++)
+                {
+                    var a = ProjectToScreen(points[u, v], center, scale);
+                    var b = ProjectToScreen(points[u, v + 1], center, scale);
+
+                    _rasterizer!.DrawLine(a, b, Colors.DarkOrange);
+                }
             }
         }
             
