@@ -69,9 +69,14 @@ public class SceneRenderer : IDisposable
                 var b = ProjectToScreen(triangle.B.Transformed.Position, center, scale);
                 var c = ProjectToScreen(triangle.C.Transformed.Position, center, scale);
 
+                var colorVector = scene.Material.Color;
+                var red = (byte)(Math.Clamp(colorVector.X, 0f, 1f) * 255);
+                var green = (byte)(Math.Clamp(colorVector.Y, 0f, 1f) * 255);
+                var blue = (byte)(Math.Clamp(colorVector.Z, 0f, 1f) * 255);
+                
                 _rasterizer!.DrawTriangle(
                     a, b, c,
-                    Colors.LightCoral
+                    Color.FromRgb(red, green, blue)
                 );
             }
         }
