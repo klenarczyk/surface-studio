@@ -3,6 +3,7 @@ using System.Linq;
 using System.Numerics;
 using Avalonia;
 using Avalonia.Media;
+using Core.Geometry;
 using Core.Model;
 
 namespace App.Rendering;
@@ -65,19 +66,11 @@ public class SceneRenderer : IDisposable
             foreach (var surface in scene.Surfaces)
             foreach (var triangle in surface.Mesh.Triangles)
             {
-                var a = ProjectToScreen(triangle.A.Transformed.Position, center, scale);
-                var b = ProjectToScreen(triangle.B.Transformed.Position, center, scale);
-                var c = ProjectToScreen(triangle.C.Transformed.Position, center, scale);
-
-                var colorVector = scene.Material.Color;
-                var red = (byte)(Math.Clamp(colorVector.X, 0f, 1f) * 255);
-                var green = (byte)(Math.Clamp(colorVector.Y, 0f, 1f) * 255);
-                var blue = (byte)(Math.Clamp(colorVector.Z, 0f, 1f) * 255);
+                var a = ProjectToScreen(triangle.A, center, scale);
+                var b = ProjectToScreen(triangle.B, center, scale);
+                var c = ProjectToScreen(triangle.C, center, scale);
                 
-                _rasterizer!.DrawTriangle(
-                    a, b, c,
-                    Color.FromRgb(red, green, blue)
-                );
+                _rasterizer!.DrawTriangle(a, b, c, scene.Material, scene.Light);
             }
         }
         
@@ -86,9 +79,9 @@ public class SceneRenderer : IDisposable
             foreach (var surface in scene.Surfaces)
             foreach (var triangle in surface.Mesh.Triangles)
             {
-                var a = ProjectToScreen(triangle.A.Transformed.Position, center, scale);
-                var b = ProjectToScreen(triangle.B.Transformed.Position, center, scale);
-                var c = ProjectToScreen(triangle.C.Transformed.Position, center, scale);
+                var a = ProjectToScreen(triangle.A, center, scale);
+                var b = ProjectToScreen(triangle.B, center, scale);
+                var c = ProjectToScreen(triangle.C, center, scale);
 
                 _rasterizer!.DrawLine(a, b, Colors.LightSlateGray);
                 _rasterizer.DrawLine(b, c, Colors.LightSlateGray);
@@ -155,5 +148,17 @@ public class SceneRenderer : IDisposable
             _frameBuffer.Height * 0.5f - relative.Y * scale,
             relative.Z
         );
+    }
+    
+    private ScreenVertex ProjectToScreen(Vertex vertex, Vector3 center, float scale)
+    {
+        var transformed = vertex.Transformed;
+        var screen = ProjectToScreen(transformed.Position, center, scale);
+
+        return screen with
+        {
+            WorldPosition = transformed.Position,
+            Normal = transformed.Normal
+        };
     }
 }

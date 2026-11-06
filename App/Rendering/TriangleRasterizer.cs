@@ -1,11 +1,14 @@
 ﻿using System;
+using System.Numerics;
 using Avalonia.Media;
+using Core.Model;
+using Core.Rendering;
 
 namespace App.Rendering;
 
 public class TriangleRasterizer(FrameBuffer frameBuffer, ZBuffer depthBuffer)
 {
-    public void DrawTriangle(ScreenVertex a, ScreenVertex b, ScreenVertex c, Color color)
+    public void DrawTriangle(ScreenVertex a, ScreenVertex b, ScreenVertex c, Material material, Light light)
     {
         float area = Edge(a, b, c.X, c.Y);
 
@@ -44,9 +47,23 @@ public class TriangleRasterizer(FrameBuffer frameBuffer, ZBuffer depthBuffer)
                 continue;
             
             float depth = w0 * a.Z + w1 * b.Z + w2 * c.Z;
+
+            if (!depthBuffer.TrySetDepth(x, y, depth))
+                continue;
             
-            if (depthBuffer.TrySetDepth(x, y, depth))
-                frameBuffer.SetPixel(x, y, color);
+            var position = w0 * a.WorldPosition + w1 * b.WorldPosition + w2 * c.WorldPosition;
+            var normal = w0 * a.Normal + w1 * b.Normal + w2 * c.Normal;
+
+            normal = normal.LengthSquared() > 1e-8 
+                ? Vector3.Normalize(normal) 
+                : Vector3.UnitZ;
+
+            var color = LightingCalculator.CalculateColor(position, normal, material, light);
+            var red = (byte)Math.Clamp((int)MathF.Round(color.X * 255f), 0, 255);
+            var green = (byte)Math.Clamp((int)MathF.Round(color.Y * 255f), 0, 255);
+            var blue = (byte)Math.Clamp((int)MathF.Round(color.Z * 255f), 0, 255);
+            
+            frameBuffer.SetPixel(x, y, Color.FromRgb(red, green, blue));
         }
     }
     

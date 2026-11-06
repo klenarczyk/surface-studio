@@ -1,0 +1,42 @@
+﻿using System.Numerics;
+using Core.Model;
+
+namespace Core.Rendering;
+
+public static class LightingCalculator
+{
+    public static Vector3 CalculateColor(Vector3 position, Vector3 normal, Material material, Light light)
+    {
+        normal = Normalize(normal);
+        
+        var viewDirection = Vector3.UnitZ;
+        var lightDirection = Normalize(light.Position - position);
+        
+        float nDotL = MathF.Max(0f, Vector3.Dot(normal, lightDirection));
+        
+        var reflectionDirection = Normalize(
+            2f * Vector3.Dot(normal, lightDirection) * normal - lightDirection
+        );
+        
+        float vDotR = MathF.Max(0f, Vector3.Dot(viewDirection, reflectionDirection));
+
+        float diffuse = Math.Clamp(material.Diffuse, 0f, 1f);
+        float specularStrength = Math.Clamp(material.Specular, 0f, 1f);
+
+        float specular = nDotL > 0f
+            ? MathF.Pow(vDotR, Math.Clamp(material.Shininess, 1f, 100f))
+            : 0f;
+        
+        float intensity = diffuse * nDotL + specular * specularStrength;
+        var result = material.Color * light.Color * intensity;
+        
+        return Vector3.Clamp(result, Vector3.Zero, Vector3.One);
+    }
+
+    private static Vector3 Normalize(Vector3 vector)
+    {
+        return vector.LengthSquared() < 1e-8
+            ? Vector3.UnitZ 
+            : Vector3.Normalize(vector);
+    }
+}
