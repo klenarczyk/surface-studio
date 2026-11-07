@@ -5,7 +5,10 @@ namespace Core.Rendering;
 
 public static class LightingCalculator
 {
-    public static Vector3 CalculateColor(Vector3 position, Vector3 normal, Material material, Light light)
+    public static Vector3 CalculateColor(
+        Vector3 position, Vector3 normal, 
+        Vector3 objectColor, 
+        Material material, Light light)
     {
         normal = Normalize(normal);
         
@@ -28,7 +31,7 @@ public static class LightingCalculator
             : 0f;
         
         float intensity = diffuse * nDotL + specular * specularStrength;
-        var result = material.Color * light.Color * intensity;
+        var result = objectColor * light.Color * intensity;
         
         return Vector3.Clamp(result, Vector3.Zero, Vector3.One);
     }

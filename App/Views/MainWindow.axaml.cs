@@ -1,10 +1,13 @@
 using System;
 using System.IO;
 using System.Numerics;
+using System.Threading.Tasks;
 using App.Services;
+using Avalonia;
 using Avalonia.Controls;
 using Avalonia.Controls.Primitives;
 using Avalonia.Interactivity;
+using Avalonia.Platform.Storage;
 using Core.Algorithms;
 using Core.Model;
 
@@ -28,15 +31,24 @@ public partial class MainWindow : Window
             Canvas.IsVisible = true;
             
             var scene = new Scene();
-            string filePath = Path.Combine(AppContext.BaseDirectory, "Assets", "surfaces.txt");
-
+            
+            string surfacesPath = Path.Combine(AppContext.BaseDirectory, "Assets", "surfaces.txt");
+            string texturePath = Path.Combine(AppContext.BaseDirectory, "Assets", "Textures", "default.png");
+            
             var surfaces = SurfaceLoader.Load(
-                filePath,
+                surfacesPath,
                 scene.Settings.TriangulationResolution
             );
 
             scene.Surfaces.AddRange(surfaces);
 
+            if (File.Exists(texturePath))
+            {
+                using var stream = File.OpenRead(texturePath);
+                scene.Material.Texture = TextureLoader.Load(stream);
+                TextureFileText.Text = "default.png";
+            }
+            
             ResolutionSlider.Value = Canvas.Scene?.Settings.TriangulationResolution ?? 10;
             
             Canvas.Scene = scene;
@@ -130,5 +142,120 @@ public partial class MainWindow : Window
         light.Color = colorVector;
         
         Canvas.InvalidateVisual();
+    }
+
+    private void OnColorModeChanged(object? sender, RoutedEventArgs e)
+    {
+        if (Canvas.Scene is null) return;
+
+        var material = Canvas.Scene.Material;
+        
+        material.ColorMode = TextureRadio.IsChecked == true
+            ? MaterialColorMode.Texture
+            : MaterialColorMode.SolidColor;
+        
+        Canvas.InvalidateVisual();
+    }
+
+    private void OnMaterialColorChanged(object? sender, ColorChangedEventArgs e)
+    {
+        if (Canvas.Scene is null) return;
+
+        var material = Canvas.Scene.Material;
+        var color = e.NewColor;
+
+        var colorVector = new Vector3(
+            color.R / 255f,
+            color.G / 255f,
+            color.B / 255f
+        );
+        
+        material.Color = colorVector;
+        material.ColorMode = MaterialColorMode.SolidColor;
+        SolidColorRadio.IsChecked = true;
+        
+        Canvas.InvalidateVisual();
+    }
+
+    private async void OnChooseTextureClick(object? sender, RoutedEventArgs e)
+    {
+        var options = new FilePickerOpenOptions
+        {
+            Title = "Choose Texture",
+            AllowMultiple = false,
+            FileTypeFilter =
+            [
+                new FilePickerFileType("Image files")
+                {
+                    Patterns = ["*.png", "*.jpg", "*.jpeg", "*.bmp"]
+                }
+            ]
+        };
+
+        var files = await StorageProvider.OpenFilePickerAsync(options);
+
+        if (files.Count == 0)
+            return;
+
+        var file = files[0];
+
+        try
+        {
+            await using var stream = await file.OpenReadAsync();
+
+            var texture = TextureLoader.Load(stream);
+
+            var scene = Canvas.Scene;
+            if (scene is null) return;
+
+            scene.Material.Texture = texture;
+            scene.Material.ColorMode = MaterialColorMode.Texture;
+
+            TextureFileText.Text = file.Name;
+            
+            TextureRadio.IsChecked = true;
+            Canvas.InvalidateVisual();
+        }
+        catch (Exception ex)
+        {
+            await ShowErrorAsync($"Could not load texture: {ex.Message}");
+        }
+    }
+    
+    // ---
+    
+    private async Task ShowErrorAsync(string message)
+    {
+        var dialog = new Window
+        {
+            Title = "Error",
+            Width = 350,
+            Height = 150,
+            WindowStartupLocation = WindowStartupLocation.CenterOwner,
+            Content = new StackPanel
+            {
+                Margin = new Thickness(15),
+                Spacing = 12,
+                Children =
+                {
+                    new TextBlock
+                    {
+                        Text = message,
+                        TextWrapping = Avalonia.Media.TextWrapping.Wrap
+                    },
+                    
+                    new Button
+                    {
+                        Content = "OK",
+                        HorizontalAlignment = Avalonia.Layout.HorizontalAlignment.Right
+                    }
+                }
+            }
+        };
+
+        var button = (Button)((StackPanel)dialog.Content!).Children[1];
+        button.Click += (_, _) => dialog.Close();
+
+        await dialog.ShowDialog(this);
     }
 }

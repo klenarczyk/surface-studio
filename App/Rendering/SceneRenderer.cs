@@ -157,6 +157,8 @@ public class SceneRenderer : IDisposable
 
         return screen with
         {
+            U = vertex.U,
+            V = vertex.V,
             WorldPosition = transformed.Position,
             Normal = transformed.Normal
         };

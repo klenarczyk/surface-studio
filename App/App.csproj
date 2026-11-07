@@ -31,13 +31,14 @@
 
   <ItemGroup>
     <AvaloniaResource Include="Assets\logo.ico" />
+    <Content Include="Assets\Textures\**\*">
+      <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
+    </Content>
+    <Content Include="Assets\NormalMaps\**\*">
+      <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
+    </Content>
     <Content Include="Assets\surfaces.txt">
       <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
     </Content>
-  </ItemGroup>
-
-  <ItemGroup>
-    <Folder Include="Assets\NormalMaps\" />
-    <Folder Include="Assets\Textures\" />
   </ItemGroup>
 </Project>

@@ -51,6 +51,9 @@ public class TriangleRasterizer(FrameBuffer frameBuffer, ZBuffer depthBuffer)
             if (!depthBuffer.TrySetDepth(x, y, depth))
                 continue;
             
+            float u = w0 * a.U + w1 * b.U + w2 * c.U;
+            float v = w0 * a.V + w1 * b.V + w2 * c.V;
+            
             var position = w0 * a.WorldPosition + w1 * b.WorldPosition + w2 * c.WorldPosition;
             var normal = w0 * a.Normal + w1 * b.Normal + w2 * c.Normal;
 
@@ -58,7 +61,9 @@ public class TriangleRasterizer(FrameBuffer frameBuffer, ZBuffer depthBuffer)
                 ? Vector3.Normalize(normal) 
                 : Vector3.UnitZ;
 
-            var color = LightingCalculator.CalculateColor(position, normal, material, light);
+            var objectColor = material.GetColor(u, v);
+
+            var color = LightingCalculator.CalculateColor(position, normal, objectColor, material, light);
             var red = (byte)Math.Clamp((int)MathF.Round(color.X * 255f), 0, 255);
             var green = (byte)Math.Clamp((int)MathF.Round(color.Y * 255f), 0, 255);
             var blue = (byte)Math.Clamp((int)MathF.Round(color.Z * 255f), 0, 255);

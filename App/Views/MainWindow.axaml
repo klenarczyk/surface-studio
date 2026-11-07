@@ -28,6 +28,18 @@
             <Setter Property="MaxWidth" Value="16"/>
             <Setter Property="MaxHeight" Value="12"/>
         </Style>
+        
+        <Style Selector="RadioButton">
+            <Setter Property="FontSize" Value="12"/>
+            <Setter Property="Foreground" Value="#1e1e1e"/>
+            <Setter Property="VerticalContentAlignment" Value="Center"/>
+            <Setter Property="Padding" Value="4, 0, 0, 0"/>
+        </Style>
+        
+        <Style Selector="RadioButton /template/ Ellipse">
+            <Setter Property="MaxWidth" Value="16"/>
+            <Setter Property="MaxHeight" Value="16"/>
+        </Style>
     </Window.Styles>
     
     <Grid RowDefinitions="Auto, *, Auto" ColumnDefinitions="260, *">
@@ -45,8 +57,6 @@
                         <Setter Property="Padding" Value="7,0"/>
                     </Style>
                 </Menu.Styles>
-                
-                <MenuItem Header="_File"/>
                 
                 <MenuItem Header="_Help">
                     <MenuItem Header="_Documentation" IsEnabled="False"/>
@@ -80,17 +90,17 @@
 
                         <CheckBox x:Name="ShowBezierPolygonsCheck"
                                   Content="Bézier control polygons"
-                                  IsChecked="True"
+                                  IsChecked="True" Cursor="Hand"
                                   IsCheckedChanged="OnDisplaySettingChanged" />
 
                         <CheckBox x:Name="ShowTriangleMeshCheck"
                                   Content="Triangle mesh"
-                                  IsChecked="True"
+                                  IsChecked="True" Cursor="Hand"
                                   IsCheckedChanged="OnDisplaySettingChanged" />
 
                         <CheckBox x:Name="ShowFilledTrianglesCheck"
                                   Content="Filled triangles"
-                                  IsChecked="True"
+                                  IsChecked="True" Cursor="Hand"
                                   IsCheckedChanged="OnDisplaySettingChanged" />
                         
                     </StackPanel>
@@ -119,6 +129,7 @@
                         <Slider x:Name="ResolutionSlider" Value="10"
                                 Minimum="2" Maximum="40"
                                 TickFrequency="1" IsSnapToTickEnabled="True"
+                                Cursor="Hand"
                                 ValueChanged="OnResolutionChanged"/>
 
                     </StackPanel>
@@ -133,6 +144,22 @@
                                    Foreground="#697386"
                                    Margin="0,3"/>
                         
+                        <Grid ColumnDefinitions="*,Auto" Margin="0, 0, 0, 12">
+                            <TextBlock Text="Light color"
+                                       FontSize="12" Foreground="#1e1e1e"
+                                       VerticalAlignment="Center"/>
+                            
+                            <ColorPicker x:Name="LightColorPicker"
+                                         Grid.Column="1"
+                                         Width="80" Height="26"
+                                         Color="#FFFFFF"
+                                         IsAlphaEnabled="False"
+                                         IsColorPreviewVisible="False"
+                                         IsHexInputVisible="True"
+                                         Cursor="Hand"
+                                         ColorChanged="OnLightColorChanged"/>
+                        </Grid>
+                        
                         <Grid ColumnDefinitions="*,Auto">
                             <TextBlock Text="Diffuse"
                                        FontSize="12" Foreground="#1e1e1e"
@@ -145,10 +172,10 @@
                                        Foreground="#697386"/>
                         </Grid>
 
-                        <Slider x:Name="DiffuseSlider"
-                                Value="0.7"
+                        <Slider x:Name="DiffuseSlider" Value="0.7"
                                 Minimum="0" Maximum="1"
                                 TickFrequency="0.05" IsSnapToTickEnabled="True"
+                                Cursor="Hand"
                                 ValueChanged="OnLightingChanged"/>
                         
                         <Grid ColumnDefinitions="*,Auto">
@@ -162,10 +189,10 @@
                                        Foreground="#697386"/>
                         </Grid>
 
-                        <Slider x:Name="SpecularSlider"
-                                Value="0.3"
+                        <Slider x:Name="SpecularSlider" Value="0.3"
                                 Minimum="0" Maximum="1"
                                 TickFrequency="0.05" IsSnapToTickEnabled="True"
+                                Cursor="Hand"
                                 ValueChanged="OnLightingChanged"/>
 
                         <Grid ColumnDefinitions="*,Auto">
@@ -181,25 +208,69 @@
                                        Foreground="#697386"/>
                         </Grid>
 
-                        <Slider x:Name="ShininessSlider"
-                                Value="32"
+                        <Slider x:Name="ShininessSlider" Value="32"
                                 Minimum="1" Maximum="100"
                                 TickFrequency="1" IsSnapToTickEnabled="True"
+                                Cursor="Hand"
                                 ValueChanged="OnLightingChanged"/>
-
-                        <Grid ColumnDefinitions="*,Auto">
-                            <TextBlock Text="Light color"
-                                       FontSize="12" Foreground="#1e1e1e"
-                                       VerticalAlignment="Center"/>
                             
-                            <ColorPicker x:Name="LightColorPicker"
+                    </StackPanel>
+                    
+                    <Separator Margin="0,6" Background="#E1E4E8" />
+
+                    <!-- Material -->
+                    <StackPanel Spacing="7">
+
+                        <TextBlock Text="MATERIAL"
+                                   FontSize="11" FontWeight="Bold"
+                                   Foreground="#697386"
+                                   Margin="0,3"/>
+                        
+                        <Grid ColumnDefinitions="*,Auto">
+                            <RadioButton x:Name="SolidColorRadio"
+                                         Content="Solid color" GroupName="ColorMode"
+                                         IsChecked="True" Cursor="Hand"
+                                         IsCheckedChanged="OnColorModeChanged"/>
+                            
+                            <ColorPicker x:Name="MaterialColorPicker"
                                          Grid.Column="1"
                                          Width="80" Height="26"
                                          Color="#FFFFFF"
                                          IsAlphaEnabled="False"
                                          IsColorPreviewVisible="False"
                                          IsHexInputVisible="True"
-                                         ColorChanged="OnLightColorChanged"/>
+                                         Cursor="Hand"
+                                         ColorChanged="OnMaterialColorChanged"/>
+                        </Grid>
+                        
+                        <Grid ColumnDefinitions="*,Auto">
+                            <RadioButton x:Name="TextureRadio"
+                                         Content="Texture" GroupName="ColorMode"
+                                         IsChecked="False" Cursor="Hand"
+                                         IsCheckedChanged="OnColorModeChanged"/>
+                            
+                            <Border Grid.Column="1"
+                                    Background="#F5F6F8" BorderBrush="#E1E4E8"
+                                    BorderThickness="1" CornerRadius="5"
+                                    MinWidth="80" MaxWidth="120" Height="26"
+                                    Padding="8, 4" Cursor="Hand"
+                                    PointerPressed="OnChooseTextureClick">
+
+                                <Grid ColumnDefinitions="Auto,*" ColumnSpacing="8">
+
+                                    <TextBlock Text="&#xE8B7;"
+                                               FontFamily="Segoe MDL2 Assets"
+                                               FontSize="14" Foreground="#697386"
+                                               VerticalAlignment="Center"/>
+
+                                    <TextBlock x:Name="TextureFileText" Grid.Column="1"
+                                               Text="Choose..."
+                                               FontSize="11" FontWeight="SemiBold"
+                                               Foreground="#343B48"
+                                               VerticalAlignment="Center"
+                                               TextTrimming="CharacterEllipsis"/>
+                                </Grid>
+                            </Border>
                         </Grid>
                             
                     </StackPanel>
