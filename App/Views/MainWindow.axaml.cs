@@ -1,5 +1,6 @@
 using System;
 using System.IO;
+using System.Numerics;
 using App.Services;
 using Avalonia.Controls;
 using Avalonia.Controls.Primitives;
@@ -90,5 +91,44 @@ public partial class MainWindow : Window
         
         Canvas.InvalidateVisual();
         UpdateStatusBar();
+    }
+
+    private void OnLightingChanged(object? sender, RangeBaseValueChangedEventArgs e)
+    {
+        if (Canvas.Scene is null) return;
+
+        var material = Canvas.Scene.Material;
+
+        var diffuse = (float)DiffuseSlider.Value;
+        var specular = (float)SpecularSlider.Value;
+        var shininess = (float)ShininessSlider.Value;
+        
+        DiffuseValueText.Text = diffuse.ToString("F2");
+        SpecularValueText.Text = specular.ToString("F2");
+        ShininessValueText.Text = ((int)shininess).ToString();
+
+        material.Diffuse = diffuse;
+        material.Specular = specular;
+        material.Shininess = shininess;
+        
+        Canvas.InvalidateVisual();
+    }
+
+    private void OnLightColorChanged(object? sender, ColorChangedEventArgs e)
+    {
+        if (Canvas.Scene is null) return;
+
+        var light = Canvas.Scene.Light;
+        var color = e.NewColor;
+
+        var colorVector = new Vector3(
+            color.R / 255f,
+            color.G / 255f,
+            color.B / 255f
+        );
+        
+        light.Color = colorVector;
+        
+        Canvas.InvalidateVisual();
     }
 }

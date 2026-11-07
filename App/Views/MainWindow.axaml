@@ -70,6 +70,7 @@
                     
                     <Separator Margin="0,2,0,12" Background="#E1E4E8" />
                     
+                    <!-- Display -->
                     <StackPanel>
                         
                         <TextBlock Text="DISPLAY" 
@@ -96,6 +97,7 @@
                     
                     <Separator Margin="0,6" Background="#E1E4E8" />
 
+                    <!-- Geometry -->
                     <StackPanel Spacing="7">
 
                         <TextBlock Text="GEOMETRY"
@@ -119,6 +121,87 @@
                                 TickFrequency="1" IsSnapToTickEnabled="True"
                                 ValueChanged="OnResolutionChanged"/>
 
+                    </StackPanel>
+                    
+                    <Separator Margin="0,6" Background="#E1E4E8" />
+
+                    <!-- Lighting -->
+                    <StackPanel Spacing="7">
+
+                        <TextBlock Text="LIGHTING"
+                                   FontSize="11" FontWeight="Bold"
+                                   Foreground="#697386"
+                                   Margin="0,3"/>
+                        
+                        <Grid ColumnDefinitions="*,Auto">
+                            <TextBlock Text="Diffuse"
+                                       FontSize="12" Foreground="#1e1e1e"
+                                       VerticalAlignment="Center"/>
+
+                            <TextBlock x:Name="DiffuseValueText"
+                                       Grid.Column="1"
+                                       Text="0.7" FontSize="11"
+                                       FontWeight="SemiBold"
+                                       Foreground="#697386"/>
+                        </Grid>
+
+                        <Slider x:Name="DiffuseSlider"
+                                Value="0.7"
+                                Minimum="0" Maximum="1"
+                                TickFrequency="0.05" IsSnapToTickEnabled="True"
+                                ValueChanged="OnLightingChanged"/>
+                        
+                        <Grid ColumnDefinitions="*,Auto">
+                            <TextBlock Text="Specular"
+                                       FontSize="12" Foreground="#1e1e1e"
+                                       VerticalAlignment="Center"/>
+
+                            <TextBlock x:Name="SpecularValueText" Grid.Column="1"
+                                       Text="0.3" FontSize="11"
+                                       FontWeight="SemiBold"
+                                       Foreground="#697386"/>
+                        </Grid>
+
+                        <Slider x:Name="SpecularSlider"
+                                Value="0.3"
+                                Minimum="0" Maximum="1"
+                                TickFrequency="0.05" IsSnapToTickEnabled="True"
+                                ValueChanged="OnLightingChanged"/>
+
+                        <Grid ColumnDefinitions="*,Auto">
+                            <TextBlock Text="Shininess"
+                                       FontSize="12"
+                                       Foreground="#1e1e1e"
+                                       VerticalAlignment="Center"/>
+
+                            <TextBlock x:Name="ShininessValueText"
+                                       Grid.Column="1"
+                                       Text="32" FontSize="11"
+                                       FontWeight="SemiBold"
+                                       Foreground="#697386"/>
+                        </Grid>
+
+                        <Slider x:Name="ShininessSlider"
+                                Value="32"
+                                Minimum="1" Maximum="100"
+                                TickFrequency="1" IsSnapToTickEnabled="True"
+                                ValueChanged="OnLightingChanged"/>
+
+                        <Grid ColumnDefinitions="*,Auto">
+                            <TextBlock Text="Light color"
+                                       FontSize="12" Foreground="#1e1e1e"
+                                       VerticalAlignment="Center"/>
+                            
+                            <ColorPicker x:Name="LightColorPicker"
+                                         Grid.Column="1"
+                                         Width="80" Height="26"
+                                         Color="#FFFFFF"
+                                         IsAlphaEnabled="False"
+                                         IsColorPreviewVisible="False"
+                                         IsHexInputVisible="True"
+                                         ColorChanged="OnLightColorChanged"/>
+                        </Grid>
+                            
                     </StackPanel>
                     
                 </StackPanel>
