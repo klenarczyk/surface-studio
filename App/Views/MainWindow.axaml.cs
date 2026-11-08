@@ -6,10 +6,12 @@ using App.Services;
 using Avalonia;
 using Avalonia.Controls;
 using Avalonia.Controls.Primitives;
+using Avalonia.Input;
 using Avalonia.Interactivity;
 using Avalonia.Platform.Storage;
 using Core.Algorithms;
 using Core.Model;
+using Core.Textures;
 
 namespace App.Views;
 
@@ -33,7 +35,6 @@ public partial class MainWindow : Window
             var scene = new Scene();
             
             string surfacesPath = Path.Combine(AppContext.BaseDirectory, "Assets", "surfaces.txt");
-            string texturePath = Path.Combine(AppContext.BaseDirectory, "Assets", "Textures", "default.png");
             
             var surfaces = SurfaceLoader.Load(
                 surfacesPath,
@@ -41,13 +42,6 @@ public partial class MainWindow : Window
             );
 
             scene.Surfaces.AddRange(surfaces);
-
-            if (File.Exists(texturePath))
-            {
-                using var stream = File.OpenRead(texturePath);
-                scene.Material.Texture = TextureLoader.Load(stream);
-                TextureFileText.Text = "default.png";
-            }
             
             ResolutionSlider.Value = Canvas.Scene?.Settings.TriangulationResolution ?? 10;
             
@@ -179,10 +173,17 @@ public partial class MainWindow : Window
 
     private async void OnChooseTextureClick(object? sender, RoutedEventArgs e)
     {
+        string textureDirectory = Path.Combine(AppContext.BaseDirectory, "Assets", "Textures");
+        
         var options = new FilePickerOpenOptions
         {
             Title = "Choose Texture",
             AllowMultiple = false,
+            
+            SuggestedStartLocation = Directory.Exists(textureDirectory)
+                ? await StorageProvider.TryGetFolderFromPathAsync(textureDirectory)
+                :null,
+            
             FileTypeFilter =
             [
                 new FilePickerFileType("Image files")
@@ -193,14 +194,11 @@ public partial class MainWindow : Window
         };
 
         var files = await StorageProvider.OpenFilePickerAsync(options);
-
-        if (files.Count == 0)
-            return;
-
-        var file = files[0];
+        if (files.Count == 0) return;
 
         try
         {
+            var file = files[0];
             await using var stream = await file.OpenReadAsync();
 
             var texture = TextureLoader.Load(stream);
@@ -219,6 +217,64 @@ public partial class MainWindow : Window
         catch (Exception ex)
         {
             await ShowErrorAsync($"Could not load texture: {ex.Message}");
+        }
+    }
+    
+    private void OnNormalMappingChanged(object? sender, RoutedEventArgs e)
+    {
+        if (Canvas.Scene is null) return;
+
+        Canvas.Scene.Settings.EnableNormalMapping = NormalMappingCheck.IsChecked == true;
+        
+        Canvas.InvalidateVisual();
+    }
+
+    private async void OnChooseNormalMapClick(object? sender, PointerPressedEventArgs e)
+    {
+        string normalMapDirectory = Path.Combine(AppContext.BaseDirectory, "Assets", "NormalMaps");
+        
+        var options = new FilePickerOpenOptions
+        {
+            Title = "Choose Normal Map",
+            AllowMultiple = false,
+            
+            SuggestedStartLocation = Directory.Exists(normalMapDirectory)
+                ? await StorageProvider.TryGetFolderFromPathAsync(normalMapDirectory)
+                :null,
+            
+            FileTypeFilter =
+            [
+                new FilePickerFileType("Image files")
+                {
+                    Patterns = ["*.png", "*.jpg", "*.jpeg", "*.bmp"]
+                }
+            ]
+        };
+
+        var files = await StorageProvider.OpenFilePickerAsync(options);
+        if (files.Count == 0) return;
+
+        try
+        {
+            var file = files[0];
+            await using var stream = await file.OpenReadAsync();
+
+            var texture = TextureLoader.Load(stream);
+            var normalMap = new NormalMap(texture);
+
+            var scene = Canvas.Scene;
+            if (scene is null) return;
+
+            scene.Material.NormalMap = normalMap;
+
+            NormalMapFileText.Text = file.Name;
+            
+            NormalMappingCheck.IsChecked = true;
+            Canvas.InvalidateVisual();
+        }
+        catch (Exception ex)
+        {
+            await ShowErrorAsync($"Could not load normal map: {ex.Message}");
         }
     }
     

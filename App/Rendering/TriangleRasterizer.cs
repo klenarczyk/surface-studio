@@ -1,6 +1,7 @@
 ﻿using System;
 using System.Numerics;
 using Avalonia.Media;
+using Core.Algorithms;
 using Core.Model;
 using Core.Rendering;
 
@@ -8,7 +9,9 @@ namespace App.Rendering;
 
 public class TriangleRasterizer(FrameBuffer frameBuffer, ZBuffer depthBuffer)
 {
-    public void DrawTriangle(ScreenVertex a, ScreenVertex b, ScreenVertex c, Material material, Light light)
+    public void DrawTriangle(
+        ScreenVertex a, ScreenVertex b, ScreenVertex c, 
+        Material material, Light light, bool enableNormalMapping)
     {
         float area = Edge(a, b, c.X, c.Y);
 
@@ -56,11 +59,20 @@ public class TriangleRasterizer(FrameBuffer frameBuffer, ZBuffer depthBuffer)
             
             var position = w0 * a.WorldPosition + w1 * b.WorldPosition + w2 * c.WorldPosition;
             var normal = w0 * a.Normal + w1 * b.Normal + w2 * c.Normal;
-
+            
             normal = normal.LengthSquared() > 1e-8 
                 ? Vector3.Normalize(normal) 
                 : Vector3.UnitZ;
 
+            if (enableNormalMapping && material.NormalMap != null)
+            {
+                var tangentU = w0 * a.TangentU + w1 * b.TangentU + w2 * c.TangentU;
+                var tangentV = w0 * a.TangentV + w1 * b.TangentV + w2 * c.TangentV;
+                
+                var textureNormal = material.NormalMap.Sample(u, v);
+                normal = NormalMapping.Apply(textureNormal, normal, tangentU, tangentV);
+            }
+            
             var objectColor = material.GetColor(u, v);
 
             var color = LightingCalculator.CalculateColor(position, normal, objectColor, material, light);

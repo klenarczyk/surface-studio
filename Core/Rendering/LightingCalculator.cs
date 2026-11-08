@@ -10,14 +10,14 @@ public static class LightingCalculator
         Vector3 objectColor, 
         Material material, Light light)
     {
-        normal = Normalize(normal);
+        normal = NormalizeOrDefault(normal);
         
         var viewDirection = Vector3.UnitZ;
-        var lightDirection = Normalize(light.Position - position);
+        var lightDirection = NormalizeOrDefault(light.Position - position);
         
         float nDotL = MathF.Max(0f, Vector3.Dot(normal, lightDirection));
         
-        var reflectionDirection = Normalize(
+        var reflectionDirection = NormalizeOrDefault(
             2f * Vector3.Dot(normal, lightDirection) * normal - lightDirection
         );
         
@@ -36,7 +36,7 @@ public static class LightingCalculator
         return Vector3.Clamp(result, Vector3.Zero, Vector3.One);
     }
 
-    private static Vector3 Normalize(Vector3 vector)
+    private static Vector3 NormalizeOrDefault(Vector3 vector)
     {
         return vector.LengthSquared() < 1e-8
             ? Vector3.UnitZ 

@@ -70,7 +70,7 @@ public class SceneRenderer : IDisposable
                 var b = ProjectToScreen(triangle.B, center, scale);
                 var c = ProjectToScreen(triangle.C, center, scale);
                 
-                _rasterizer!.DrawTriangle(a, b, c, scene.Material, scene.Light);
+                _rasterizer!.DrawTriangle(a, b, c, scene.Material, scene.Light, scene.Settings.EnableNormalMapping);
             }
         }
         
@@ -160,7 +160,9 @@ public class SceneRenderer : IDisposable
             U = vertex.U,
             V = vertex.V,
             WorldPosition = transformed.Position,
-            Normal = transformed.Normal
+            Normal = transformed.Normal,
+            TangentU = transformed.TangentU,
+            TangentV = transformed.TangentV
         };
     }
 }
