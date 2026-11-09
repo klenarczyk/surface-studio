@@ -13,7 +13,7 @@ public static class LightingCalculator
     {
         normal = NormalizeOrDefault(normal);
         
-        var viewDirection = Vector3.UnitZ;
+        var viewDirection = -Vector3.UnitZ;
         var lightDirection = NormalizeOrDefault(light.Position - position);
         
         float nDotL = MathF.Max(0f, Vector3.Dot(normal, lightDirection));
