@@ -23,7 +23,7 @@ public class SceneRenderer : IDisposable
     {
         if (width <= 0 || height <= 0)
             return;
-
+        
         EnsureBuffers(width, height);
 
         _frameBuffer!.Clear(BackgroundColor);
@@ -60,7 +60,7 @@ public class SceneRenderer : IDisposable
         }
 
         float scale = MathF.Min(_frameBuffer.Width, _frameBuffer.Height) * 0.45f / radius;
-
+        
         if (scene.Settings.ShowFilledTriangles) 
         {
             foreach (var surface in scene.Surfaces)

@@ -20,8 +20,8 @@ public static class NormalMapping
 
     private static Vector3 NormalizeOrDefault(Vector3 vector)
     {
-        return vector.LengthSquared() < 1e-8 
-            ? Vector3.UnitZ 
+        return vector.LengthSquared() < 1e-20 
+            ? Vector3.Zero 
             : Vector3.Normalize(vector);
     }
 }

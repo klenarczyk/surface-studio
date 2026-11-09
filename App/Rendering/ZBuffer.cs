@@ -6,14 +6,11 @@ public class ZBuffer(int width, int height)
 {
     private readonly float[] _depth = new float[width * height];
     
-    public int Width { get; } = width;
-    public int Height { get; } = height;
-    
     public void Clear() => Array.Fill(_depth, float.PositiveInfinity);
 
     public bool TestDepth(int x, int y, float depth)
     {
-        if (x < 0 || x >= Width || y < 0 || y >= Height)
+        if (x < 0 || x >= width || y < 0 || y >= height)
             return false;
 
         int idx = GetIndex(x, y);
@@ -22,7 +19,7 @@ public class ZBuffer(int width, int height)
     
     public bool TrySetDepth(int x, int y, float depth)
     {
-        if (x < 0 || x >= Width || y < 0 || y >= Height)
+        if (x < 0 || x >= width || y < 0 || y >= height)
             return false;
 
         int idx = GetIndex(x, y);
@@ -34,5 +31,5 @@ public class ZBuffer(int width, int height)
         return true;
     }
     
-    private int GetIndex(int x, int y) => y * Width + x;
+    private int GetIndex(int x, int y) => y * width + x;
 }

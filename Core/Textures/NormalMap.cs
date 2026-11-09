@@ -17,8 +17,8 @@ public class NormalMap(Texture texture)
             encoded.Z * 2f - 1f
         );
 
-        return normal.LengthSquared() < 1e-8 
-            ? Vector3.UnitZ 
+        return normal.LengthSquared() < 1e-20 
+            ? Vector3.Zero 
             : Vector3.Normalize(normal);
     }
 }
