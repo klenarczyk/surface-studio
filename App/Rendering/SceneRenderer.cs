@@ -1,6 +1,10 @@
 ﻿using System;
+using System.Collections.Generic;
 using System.Linq;
 using System.Numerics;
+using System.Threading.Tasks;
+using App.Rendering.Geometry;
+using App.Rendering.Rasterization;
 using Avalonia;
 using Avalonia.Media;
 using Core.Geometry;
@@ -61,17 +65,45 @@ public class SceneRenderer : IDisposable
 
         float scale = MathF.Min(_frameBuffer.Width, _frameBuffer.Height) * 0.45f / radius;
         
-        if (scene.Settings.ShowFilledTriangles) 
+        if (scene.Settings.ShowFilledTriangles)
         {
+            const int tileSize = 32;
+
+            var tiles = CreateTiles(
+                _frameBuffer!.Width,
+                _frameBuffer.Height,
+                tileSize
+            );
+            
             foreach (var surface in scene.Surfaces)
             foreach (var triangle in surface.Mesh.Triangles)
             {
-                var a = ProjectToScreen(triangle.A, center, scale);
-                var b = ProjectToScreen(triangle.B, center, scale);
-                var c = ProjectToScreen(triangle.C, center, scale);
-                
-                _rasterizer!.DrawTriangle(a, b, c, scene.Material, scene.Light, scene.Settings.EnableNormalMapping);
+                var projected = new ProjectedTriangle(
+                    ProjectToScreen(triangle.A, center, scale),
+                    ProjectToScreen(triangle.B, center, scale),
+                    ProjectToScreen(triangle.C, center, scale)
+                );
+
+                AssignTriangleToTiles(projected, tiles);
             }
+            
+            Parallel.ForEach(tiles, tile =>
+            {
+                var rasterizer = new TriangleRasterizer(
+                    _frameBuffer!,
+                    _zBuffer!
+                );
+
+                foreach (var triangle in tile.Triangles)
+                {
+                    rasterizer.DrawTriangle(
+                        triangle.A, triangle.B, triangle.C,
+                        scene.Material, scene.Light,
+                        scene.Settings.EnableNormalMapping,
+                        tile
+                    );
+                }
+            });
         }
         
         if (scene.Settings.ShowTriangleMesh)
@@ -164,5 +196,42 @@ public class SceneRenderer : IDisposable
             TangentU = transformed.TangentU,
             TangentV = transformed.TangentV
         };
+    }
+    
+    private static List<RenderTile> CreateTiles(int width, int height, int tileSize)
+    {
+        List<RenderTile> tiles = [];
+
+        for (var y = 0; y < height; y += tileSize)
+        for (var x = 0; x < width; x += tileSize)
+        {
+            tiles.Add(new RenderTile(
+                x, y,
+                Math.Min(tileSize, width - x),
+                Math.Min(tileSize, height - y))
+            );
+        }
+
+        return tiles;
+    }
+    
+    private static void AssignTriangleToTiles(ProjectedTriangle triangle, List<RenderTile> tiles)
+    {
+        float minX = MathF.Min(triangle.A.X, MathF.Min(triangle.B.X, triangle.C.X));
+        float maxX = MathF.Max(triangle.A.X, MathF.Max(triangle.B.X, triangle.C.X));
+
+        float minY = MathF.Min(triangle.A.Y, MathF.Min(triangle.B.Y, triangle.C.Y));
+        float maxY = MathF.Max(triangle.A.Y, MathF.Max(triangle.B.Y, triangle.C.Y));
+
+        foreach (var tile in tiles)
+        {
+            if (maxX < tile.X || minX >= tile.X + tile.Width ||
+                maxY < tile.Y || minY >= tile.Y + tile.Height)
+            {
+                continue;
+            }
+
+            tile.Triangles.Add(triangle);
+        }
     }
 }

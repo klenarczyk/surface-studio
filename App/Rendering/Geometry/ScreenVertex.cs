@@ -1,6 +1,6 @@
 ﻿using System.Numerics;
 
-namespace App.Rendering;
+namespace App.Rendering.Geometry;
 
 public readonly record struct ScreenVertex(
     float X, float Y, float Z,

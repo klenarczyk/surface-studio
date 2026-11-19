@@ -1,4 +1,5 @@
 ﻿using System;
+using App.Rendering.Geometry;
 using App.Rendering.Rasterization;
 using Avalonia.Media;
 using Core.Model;
@@ -15,7 +16,8 @@ public class TriangleRasterizer(FrameBuffer frameBuffer, ZBuffer depthBuffer)
     /// </summary>
     public void DrawTriangle(
         ScreenVertex a, ScreenVertex b, ScreenVertex c,
-        Material material, Light light, bool enableNormalMapping)
+        Material material, Light light, bool enableNormalMapping,
+        RenderTile tile)
     {
         _edgeTable.Initialize(a, b, c);
 
@@ -32,7 +34,8 @@ public class TriangleRasterizer(FrameBuffer frameBuffer, ZBuffer depthBuffer)
                     _scanlineFiller.FillSpan(
                         y, edges[i].CurrentX, edges[i + 1].CurrentX,
                         a, b, c,
-                        material, light, enableNormalMapping
+                        material, light, enableNormalMapping,
+                        tile
                     );
                 }
             }

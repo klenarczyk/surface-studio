@@ -1,4 +1,5 @@
 ﻿using System;
+using App.Rendering.Geometry;
 using App.Rendering.Shading;
 using Core.Model;
 
@@ -9,15 +10,16 @@ public class ScanlineFiller(FrameBuffer frameBuffer, ZBuffer depthBuffer)
     public void FillSpan(
         int y, float leftX, float rightX,
         ScreenVertex a, ScreenVertex b, ScreenVertex c,
-        Material material, Light light, bool enableNormalMapping)
+        Material material, Light light, bool enableNormalMapping,
+        RenderTile tile)
     {
         float deltaX = rightX - leftX;
 
         if (deltaX < 1e-6f)
             return;
 
-        int startX = Math.Max(0, (int)MathF.Ceiling(leftX - 0.5f));
-        int endX = Math.Min(frameBuffer.Width, (int)MathF.Ceiling(rightX - 0.5f));
+        int startX = Math.Max(tile.X, (int)MathF.Ceiling(leftX - 0.5f));
+        int endX = Math.Min(tile.X + tile.Width, (int)MathF.Ceiling(rightX - 0.5f));
 
         for (int x = startX; x < endX; x++)
         {
