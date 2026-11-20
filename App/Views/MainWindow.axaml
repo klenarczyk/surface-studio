@@ -213,7 +213,31 @@
                                 TickFrequency="1" IsSnapToTickEnabled="True"
                                 Cursor="Hand"
                                 ValueChanged="OnLightingChanged"/>
+                        
+                        <CheckBox x:Name="AnimateLightCheck"
+                                  Content="Animate light"
+                                  IsChecked="False" Cursor="Hand"
+                                  IsCheckedChanged="OnAnimationToggleClick" />
                             
+                        <Grid ColumnDefinitions="*,Auto">
+                            <TextBlock Text="Light Height"
+                                       FontSize="12"
+                                       Foreground="#1e1e1e"
+                                       VerticalAlignment="Center"/>
+
+                            <TextBlock x:Name="LightHeightValueText"
+                                       Grid.Column="1"
+                                       Text="3" FontSize="11"
+                                       FontWeight="SemiBold"
+                                       Foreground="#697386"/>
+                        </Grid>
+
+                        <Slider x:Name="LightHeightSlider" Value="3"
+                                Minimum="0" Maximum="10"
+                                TickFrequency="1" IsSnapToTickEnabled="True"
+                                Cursor="Hand"
+                                ValueChanged="OnLightHeightChanged"/>
+                        
                     </StackPanel>
                     
                     <Separator Margin="0,6" Background="#E1E4E8" />

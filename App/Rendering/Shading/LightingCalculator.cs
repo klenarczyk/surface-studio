@@ -13,23 +13,35 @@ public static class LightingCalculator
     {
         normal = NormalizeOrDefault(normal);
         
+        if (normal == Vector3.Zero) 
+            return Vector3.Zero;
+        
         var viewDirection = -Vector3.UnitZ;
         var lightDirection = NormalizeOrDefault(light.Position - position);
         
-        float nDotL = MathF.Abs(Vector3.Dot(normal, lightDirection));
+        if (normal.Z > 0f) normal = -normal; // Make normals face the camera (-Z)
         
-        var reflectionDirection = NormalizeOrDefault(
-            2f * Vector3.Dot(normal, lightDirection) * normal - lightDirection
-        );
-        
-        float vDotR = MathF.Abs(Vector3.Dot(viewDirection, reflectionDirection));
+        float nDotL = MathF.Max(0f, Vector3.Dot(normal, lightDirection));
+        var specular = 0.0f;
 
+        if (nDotL > 0f)
+        {
+            var reflectionDirection = NormalizeOrDefault(
+                2f * Vector3.Dot(normal, lightDirection) * normal - lightDirection
+            );
+            
+            float vDotR = MathF.Max(0f, Vector3.Dot(viewDirection, reflectionDirection));
+            float shininess = Math.Clamp(material.Shininess, 1f, 100f);
+            
+            specular = MathF.Pow(vDotR, shininess);
+        }
+        
         float diffuse = Math.Clamp(material.Diffuse, 0f, 1f);
         float specularStrength = Math.Clamp(material.Specular, 0f, 1f);
 
-        float specular = MathF.Pow(vDotR, Math.Clamp(material.Shininess, 1f, 100f));
+        const float ambient = 0.1f;
         
-        float intensity = diffuse * nDotL + specular * specularStrength;
+        float intensity = ambient + diffuse * nDotL + specular * specularStrength;
         var result = objectColor * light.Color * intensity;
         
         return Vector3.Clamp(result, Vector3.Zero, Vector3.One);

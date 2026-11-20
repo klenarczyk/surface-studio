@@ -1,4 +1,5 @@
 using System;
+using System.Diagnostics;
 using System.IO;
 using System.Numerics;
 using System.Threading.Tasks;
@@ -9,6 +10,7 @@ using Avalonia.Controls.Primitives;
 using Avalonia.Input;
 using Avalonia.Interactivity;
 using Avalonia.Platform.Storage;
+using Avalonia.Threading;
 using Core.Algorithms;
 using Core.Model;
 using Core.Textures;
@@ -17,10 +19,24 @@ namespace App.Views;
 
 public partial class MainWindow : Window
 {
+    private readonly LightAnimationController _lightAnimation = new();
+
+    private readonly Stopwatch _stopwatch = new();
+    private readonly DispatcherTimer _animationTimer = new()
+    {
+        Interval = TimeSpan.FromMilliseconds(16)
+    };
+    
     public MainWindow()
     {
         InitializeComponent();
         InitializeScene();
+
+        Closed += (_, _) =>
+        {
+            _animationTimer.Stop();
+            _stopwatch.Stop();
+        };
     }
     
     // ---
@@ -46,6 +62,13 @@ public partial class MainWindow : Window
             ResolutionSlider.Value = Canvas.Scene?.Settings.TriangulationResolution ?? 10;
             
             Canvas.Scene = scene;
+            
+            _lightAnimation.ResetProgress(scene.Light);
+            
+            _stopwatch.Restart();
+            _animationTimer.Tick += OnAnimationTick;
+            _animationTimer.Start();
+            
             UpdateStatusBar();
         }
         catch (Exception ex)
@@ -138,6 +161,41 @@ public partial class MainWindow : Window
         Canvas.InvalidateVisual();
     }
 
+    private void OnAnimationTick(object? sender, EventArgs e)
+    {
+        if (Canvas.Scene is null || !Canvas.Scene.Light.IsAnimating) return;
+        
+        var deltaTime = (float)_stopwatch.Elapsed.TotalSeconds;
+        _stopwatch.Restart();
+        
+        _lightAnimation.Update(deltaTime, Canvas.Scene.Light);
+        Canvas.InvalidateVisual();
+    }
+    
+    private void OnAnimationToggleClick(object? sender, RoutedEventArgs e)
+    {
+        if (Canvas.Scene is null) return;
+
+        var light = Canvas.Scene.Light;
+        light.IsAnimating = AnimateLightCheck.IsChecked == true;
+
+        if (light.IsAnimating) _stopwatch.Restart();
+        else _stopwatch.Stop();
+    }
+    
+    private void OnLightHeightChanged(object? sender, RangeBaseValueChangedEventArgs e)
+    {
+        if (Canvas.Scene is null) return;
+        
+        var light = Canvas.Scene.Light;
+        var lightHeight = (float)LightHeightSlider.Value;
+
+        LightHeightValueText.Text = ((int)lightHeight).ToString();
+        light.Height = -lightHeight; // Flip to make light source on the same side as the camera
+        
+        Canvas.InvalidateVisual();
+    }
+    
     private void OnColorModeChanged(object? sender, RoutedEventArgs e)
     {
         if (Canvas.Scene is null) return;
