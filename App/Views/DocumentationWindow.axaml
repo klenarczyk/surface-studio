@@ -1,0 +1,70 @@
+﻿<Window xmlns="https://github.com/avaloniaui"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        x:Class="App.Views.DocumentationWindow"
+        Title="Surface Studio | Documentation"
+        Width="760" Height="680"
+        MinWidth="520" MinHeight="420"
+        WindowStartupLocation="CenterOwner">
+    
+    <ScrollViewer Padding="24">
+        <StackPanel Spacing="12">
+            
+            <TextBlock Text="Surface Studio" FontSize="26" FontWeight="Bold" />
+            <TextBlock Text="Documentation" FontSize="16" Opacity="0.75" />
+
+            <Separator />
+
+            <TextBlock Text="1. User Guide" FontSize="20" FontWeight="Bold" />
+
+            <StackPanel Spacing="8">
+                <TextBlock TextWrapping="Wrap">
+                    - Drag with the mouse to rotate the scene and view surfaces from different angles.
+                </TextBlock>
+
+                <TextBlock TextWrapping="Wrap">
+                    - Toggle display layers (Bézier control polygons, triangle mesh, filled triangles) 
+                    and adjust triangulation resolution in the sidebar.
+                </TextBlock>
+
+                <TextBlock TextWrapping="Wrap">
+                    - Configure lighting parameters (light color, diffuse, specular, shininess, and light height), 
+                    toggle light animation, and open 'Edit path' to adjust the closed Bézier light path.
+                </TextBlock>
+
+                <TextBlock TextWrapping="Wrap">
+                    - Select a surface from the selector to choose between a solid color or a loaded texture, 
+                    load a normal map, and toggle normal mapping.
+                </TextBlock>
+            </StackPanel>
+
+            <TextBlock Text="2. Algorithm Descriptions" FontSize="20" FontWeight="Bold" />
+
+            <TextBlock Text="Scene rotation" FontSize="16" FontWeight="SemiBold" />
+
+            <StackPanel Spacing="8">
+                <TextBlock TextWrapping="Wrap">
+                    - Incremental rotation: The rotation controller converts horizontal and vertical pointer deltas 
+                    into two axis-angle quaternions around the X and Y axes using angles -deltaY and -deltaX.
+                </TextBlock>
+
+                <TextBlock TextWrapping="Wrap">
+                    - Quaternion composition: The incremental rotation is combined as 
+                    aroundX * aroundY * scene.Rotation and normalized to prevent drift.
+                </TextBlock>
+
+                <TextBlock TextWrapping="Wrap">
+                    - Transforming control points: The controller iterates over the 4x4 control point grid of each 
+                    surface and transforms every point from object space.
+                </TextBlock>
+
+                <TextBlock TextWrapping="Wrap">
+                    - Transforming mesh vertex attributes: Unique vertices across all surface triangles are collected 
+                    and transformed from their Original state using scene.Rotation for position, tangentU, tangentV, 
+                    and normal (re-normalizing the normal vector when its squared length exceeds 1e-6).
+                </TextBlock>
+            </StackPanel>
+            
+        </StackPanel>
+    </ScrollViewer>
+        
+</Window>

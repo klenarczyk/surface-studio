@@ -392,6 +392,14 @@ public partial class MainWindow : Window
         }
     }
     
+    // - Docs -
+    
+    private async void OnDocumentationClick(object? sender, RoutedEventArgs e)
+    {
+        var documentation = new DocumentationWindow();
+        await documentation.ShowDialog(this);
+    }
+    
     // ---
     
     private void UpdateMaterialControls()

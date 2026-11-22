@@ -71,15 +71,8 @@
                 Height="26">
 
             <Menu Background="Transparent" FontSize="11" Padding="4, 0">
-                
-                <Menu.Styles>
-                    <Style Selector="MenuItem">
-                        <Setter Property="Padding" Value="7,0"/>
-                    </Style>
-                </Menu.Styles>
-                
                 <MenuItem Header="_Help">
-                    <MenuItem Header="_Documentation" IsEnabled="False"/>
+                    <MenuItem Header="_Documentation" Click="OnDocumentationClick" />
                 </MenuItem>
             </Menu>
             
