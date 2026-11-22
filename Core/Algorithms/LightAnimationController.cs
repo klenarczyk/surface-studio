@@ -18,6 +18,11 @@ public class LightAnimationController
         UpdatePosition(light);
     }
 
+    public void RefreshPosition(Light light)
+    {
+        UpdatePosition(light);
+    }
+    
     public void ResetProgress(Light light)
     {
         _progress = 0f;

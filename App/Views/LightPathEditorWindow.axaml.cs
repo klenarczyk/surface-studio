@@ -1,0 +1,58 @@
+﻿using System.Numerics;
+using App.Controls;
+using Avalonia.Controls;
+using Avalonia.Interactivity;
+using Core.Algorithms;
+using Core.Model;
+
+namespace App.Views;
+
+public partial class LightPathEditorWindow : Window
+{
+    private readonly Light _light;
+    private readonly LightAnimationController _animation;
+    private readonly LightPathEditorCanvas _editorCanvas;
+
+    private readonly Vector3[] _initialPoints;
+
+    public LightPathEditorWindow(Light light, LightAnimationController animation)
+    {
+        InitializeComponent();
+
+        _light = light;
+        _animation = animation;
+
+        _initialPoints = [.. light.AnimationPath.ControlPoints];
+        _editorCanvas = new LightPathEditorCanvas(_light, OnCurveChanged);
+
+        EditorHost.Content = _editorCanvas;
+    }
+
+    public void RefreshLightPosition()
+    {
+        _editorCanvas.InvalidateVisual();
+    }
+    
+    // ---
+    
+    private void OnCurveChanged()
+    {
+        _animation.RefreshPosition(_light);
+    }
+
+    private void OnResetClick(object? sender, RoutedEventArgs e)
+    {
+        var points = _light.AnimationPath.ControlPoints;
+
+        points.Clear();
+        points.AddRange(_initialPoints);
+
+        _animation.RefreshPosition(_light);
+        _editorCanvas.InvalidateVisual();
+    }
+
+    private void OnCloseClick(object? sender, RoutedEventArgs e)
+    {
+        Close();
+    }
+}

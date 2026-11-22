@@ -1,0 +1,29 @@
+﻿<Window xmlns="https://github.com/avaloniaui"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
+        xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
+        mc:Ignorable="d" d:DesignWidth="800" d:DesignHeight="450"
+        x:Class="App.Views.LightPathEditorWindow"
+        Width="550" Height="600"
+        MinWidth="400" MinHeight="450"
+        WindowStartupLocation="CenterOwner"
+        Title="Light Path Editor">
+    
+        <Grid RowDefinitions="*,Auto"
+              Margin="16" RowSpacing="12">
+            
+            <ContentControl Grid.Row="0" x:Name="EditorHost"/>
+
+            <StackPanel Grid.Row="1"
+                        Orientation="Horizontal"
+                        HorizontalAlignment="Right"
+                        Spacing="8">
+
+                <Button Content="Reset" Click="OnResetClick"/>
+                <Button Content="Close" Click="OnCloseClick"/>
+                
+            </StackPanel>
+
+        </Grid>
+        
+</Window>

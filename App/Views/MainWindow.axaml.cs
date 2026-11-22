@@ -3,6 +3,7 @@ using System.Diagnostics;
 using System.IO;
 using System.Numerics;
 using System.Threading.Tasks;
+using App.Controls;
 using App.Services;
 using Avalonia;
 using Avalonia.Controls;
@@ -20,7 +21,8 @@ namespace App.Views;
 public partial class MainWindow : Window
 {
     private readonly LightAnimationController _lightAnimation = new();
-
+    private LightPathEditorWindow? _lightPathEditor;
+    
     private readonly Stopwatch _stopwatch = new();
     private readonly DispatcherTimer _animationTimer = new()
     {
@@ -62,7 +64,7 @@ public partial class MainWindow : Window
             ResolutionSlider.Value = Canvas.Scene?.Settings.TriangulationResolution ?? 10;
             
             Canvas.Scene = scene;
-            
+
             _lightAnimation.ResetProgress(scene.Light);
             
             _stopwatch.Restart();
@@ -169,7 +171,9 @@ public partial class MainWindow : Window
         _stopwatch.Restart();
         
         _lightAnimation.Update(deltaTime, Canvas.Scene.Light);
+        
         Canvas.InvalidateVisual();
+        _lightPathEditor?.RefreshLightPosition();
     }
     
     private void OnAnimationToggleClick(object? sender, RoutedEventArgs e)
@@ -181,6 +185,25 @@ public partial class MainWindow : Window
 
         if (light.IsAnimating) _stopwatch.Restart();
         else _stopwatch.Stop();
+    }
+    
+    private void OnEditLightPathClick(object? sender, RoutedEventArgs e)
+    {
+        if (Canvas.Scene is null) return;
+
+        if (_lightPathEditor is not null)
+        {
+            _lightPathEditor.Activate();
+            return;
+        }
+        
+        _lightPathEditor = new LightPathEditorWindow(
+            Canvas.Scene.Light,
+            _lightAnimation
+        );
+
+        _lightPathEditor.Closed += (_, _) => _lightPathEditor = null;
+        _lightPathEditor.Show(this);
     }
     
     private void OnLightHeightChanged(object? sender, RangeBaseValueChangedEventArgs e)
