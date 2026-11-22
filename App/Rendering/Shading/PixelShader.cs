@@ -9,11 +9,11 @@ namespace App.Rendering.Shading;
 
 public static class PixelShader
 {
-    public static Color Shade(PixelAttributes pixel, Material material, Light light, bool enableNormalMapping)
+    public static Color Shade(PixelAttributes pixel, Material material, Light light, SceneSettings settings)
     {
         var normal = pixel.Normal;
         
-        if (enableNormalMapping && material.NormalMap != null)
+        if (material is { EnableNormalMapping: true, NormalMap: not null })
         {
             var textureNormal = material.NormalMap.Sample(pixel.U, pixel.V);
 
@@ -27,7 +27,7 @@ public static class PixelShader
 
         var color = LightingCalculator.CalculateColor(
             pixel.WorldPosition, normal,
-            objectColor, material, light
+            objectColor, light, settings
         );
 
         byte red = ToByte(color.X);

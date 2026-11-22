@@ -1,4 +1,5 @@
-﻿using System.Numerics;
+﻿using System;
+using System.Numerics;
 using App.Controls;
 using Avalonia.Controls;
 using Avalonia.Interactivity;
@@ -14,6 +15,8 @@ public partial class LightPathEditorWindow : Window
     private readonly LightPathEditorCanvas _editorCanvas;
 
     private readonly Vector3[] _initialPoints;
+
+    public event Action? PathChanged;
 
     public LightPathEditorWindow(Light light, LightAnimationController animation)
     {
@@ -38,6 +41,7 @@ public partial class LightPathEditorWindow : Window
     private void OnCurveChanged()
     {
         _animation.RefreshPosition(_light);
+        PathChanged?.Invoke();
     }
 
     private void OnResetClick(object? sender, RoutedEventArgs e)
@@ -49,6 +53,7 @@ public partial class LightPathEditorWindow : Window
 
         _animation.RefreshPosition(_light);
         _editorCanvas.InvalidateVisual();
+        PathChanged?.Invoke();
     }
 
     private void OnCloseClick(object? sender, RoutedEventArgs e)

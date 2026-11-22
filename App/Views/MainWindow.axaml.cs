@@ -1,15 +1,16 @@
 using System;
 using System.Diagnostics;
 using System.IO;
+using System.Linq;
 using System.Numerics;
 using System.Threading.Tasks;
-using App.Controls;
 using App.Services;
 using Avalonia;
 using Avalonia.Controls;
 using Avalonia.Controls.Primitives;
 using Avalonia.Input;
 using Avalonia.Interactivity;
+using Avalonia.Media;
 using Avalonia.Platform.Storage;
 using Avalonia.Threading;
 using Core.Algorithms;
@@ -20,6 +21,9 @@ namespace App.Views;
 
 public partial class MainWindow : Window
 {
+    private SurfaceObject? _selectedSurface;
+    private bool _isUpdatingMaterialControls;
+    
     private readonly LightAnimationController _lightAnimation = new();
     private LightPathEditorWindow? _lightPathEditor;
     
@@ -61,10 +65,18 @@ public partial class MainWindow : Window
 
             scene.Surfaces.AddRange(surfaces);
             
-            ResolutionSlider.Value = Canvas.Scene?.Settings.TriangulationResolution ?? 10;
-            
             Canvas.Scene = scene;
 
+            ResolutionSlider.Value = Canvas.Scene?.Settings.TriangulationResolution ?? 10;
+            
+            var surfaceOptions = Canvas.Scene?.Surfaces
+                .Select((surface, index) => new SurfaceOption(surface, $"Surface {index + 1}"))
+                .ToList();
+            
+            SurfaceSelector.DisplayMemberBinding = new Avalonia.Data.Binding(nameof(SurfaceOption.Label));
+            SurfaceSelector.ItemsSource = surfaceOptions;
+            SurfaceSelector.SelectedIndex = surfaceOptions?.Count > 0 ? 0 : -1;
+            
             _lightAnimation.ResetProgress(scene.Light);
             
             _stopwatch.Restart();
@@ -91,6 +103,8 @@ public partial class MainWindow : Window
         TriangleCountText.Text = $"Triangles: {Canvas.TriangleCount}";
     }
 
+    // - Display -
+    
     private void OnDisplaySettingChanged(object? sender, RoutedEventArgs e)
     {
         if (Canvas.Scene is null) return;
@@ -124,12 +138,14 @@ public partial class MainWindow : Window
         UpdateStatusBar();
     }
 
+    // - Lighting -
+    
     private void OnLightingChanged(object? sender, RangeBaseValueChangedEventArgs e)
     {
         if (Canvas.Scene is null) return;
 
-        var material = Canvas.Scene.Material;
-
+        var settings = Canvas.Scene.Settings;
+        
         var diffuse = (float)DiffuseSlider.Value;
         var specular = (float)SpecularSlider.Value;
         var shininess = (float)ShininessSlider.Value;
@@ -138,9 +154,9 @@ public partial class MainWindow : Window
         SpecularValueText.Text = specular.ToString("F2");
         ShininessValueText.Text = ((int)shininess).ToString();
 
-        material.Diffuse = diffuse;
-        material.Specular = specular;
-        material.Shininess = shininess;
+        settings.Diffuse = diffuse;
+        settings.Specular = specular;
+        settings.Shininess = shininess;
         
         Canvas.InvalidateVisual();
     }
@@ -202,6 +218,7 @@ public partial class MainWindow : Window
             _lightAnimation
         );
 
+        _lightPathEditor.PathChanged += () => Canvas.InvalidateVisual();
         _lightPathEditor.Closed += (_, _) => _lightPathEditor = null;
         _lightPathEditor.Show(this);
     }
@@ -219,11 +236,25 @@ public partial class MainWindow : Window
         Canvas.InvalidateVisual();
     }
     
+    // - Materials -
+    
+    private void OnSurfaceSelectionChanged(object? sender, SelectionChangedEventArgs e)
+    {
+        if (Canvas is null) return;    
+        
+        _selectedSurface = (SurfaceSelector.SelectedItem as SurfaceOption)?.Surface;
+
+        if (_selectedSurface is null)
+            return;
+
+        UpdateMaterialControls();
+    }
+
     private void OnColorModeChanged(object? sender, RoutedEventArgs e)
     {
-        if (Canvas.Scene is null) return;
+        if (_isUpdatingMaterialControls || Canvas.Scene is null || _selectedSurface is null) return;
 
-        var material = Canvas.Scene.Material;
+        var material = _selectedSurface.Material;
         
         material.ColorMode = TextureRadio.IsChecked == true
             ? MaterialColorMode.Texture
@@ -234,9 +265,9 @@ public partial class MainWindow : Window
 
     private void OnMaterialColorChanged(object? sender, ColorChangedEventArgs e)
     {
-        if (Canvas.Scene is null) return;
+        if (_isUpdatingMaterialControls || Canvas.Scene is null || _selectedSurface is null) return;
 
-        var material = Canvas.Scene.Material;
+        var material = _selectedSurface.Material;
         var color = e.NewColor;
 
         var colorVector = new Vector3(
@@ -285,11 +316,12 @@ public partial class MainWindow : Window
             var texture = TextureLoader.Load(stream);
 
             var scene = Canvas.Scene;
-            if (scene is null) return;
+            if (scene is null || _selectedSurface is null) return;
 
-            scene.Material.Texture = texture;
-            scene.Material.ColorMode = MaterialColorMode.Texture;
+            _selectedSurface.Material.Texture = texture;
+            _selectedSurface.Material.ColorMode = MaterialColorMode.Texture;
 
+            _selectedSurface.Material.TextureName = file.Name;
             TextureFileText.Text = file.Name;
             
             TextureRadio.IsChecked = true;
@@ -303,9 +335,9 @@ public partial class MainWindow : Window
     
     private void OnNormalMappingChanged(object? sender, RoutedEventArgs e)
     {
-        if (Canvas.Scene is null) return;
+        if (_isUpdatingMaterialControls || Canvas.Scene is null || _selectedSurface is null) return;
 
-        Canvas.Scene.Settings.EnableNormalMapping = NormalMappingCheck.IsChecked == true;
+        _selectedSurface.Material.EnableNormalMapping = NormalMappingCheck.IsChecked == true;
         
         Canvas.InvalidateVisual();
     }
@@ -344,10 +376,11 @@ public partial class MainWindow : Window
             var normalMap = new NormalMap(texture);
 
             var scene = Canvas.Scene;
-            if (scene is null) return;
+            if (scene is null || _selectedSurface is null) return;
 
-            scene.Material.NormalMap = normalMap;
-
+            _selectedSurface.Material.NormalMap = normalMap;
+            _selectedSurface.Material.NormalMapName = file.Name;
+            
             NormalMapFileText.Text = file.Name;
             
             NormalMappingCheck.IsChecked = true;
@@ -360,6 +393,31 @@ public partial class MainWindow : Window
     }
     
     // ---
+    
+    private void UpdateMaterialControls()
+    {
+        if (_selectedSurface is null) return;
+        _isUpdatingMaterialControls = true;
+        
+        var material = _selectedSurface.Material;
+        
+        SolidColorRadio.IsChecked = material.ColorMode == MaterialColorMode.SolidColor;
+        TextureRadio.IsChecked = material.ColorMode == MaterialColorMode.Texture;
+        
+        MaterialColorPicker.Color = new Color(
+            255,
+            (byte)(material.Color.X * 255),
+            (byte)(material.Color.Y * 255),
+            (byte)(material.Color.Z * 255)
+        );
+        
+        TextureFileText.Text = material.TextureName ?? "Choose...";
+
+        NormalMappingCheck.IsChecked = material.EnableNormalMapping;
+        NormalMapFileText.Text = material.NormalMapName ?? "Choose...";
+        
+        _isUpdatingMaterialControls = false;
+    }
     
     private async Task ShowErrorAsync(string message)
     {
@@ -378,7 +436,7 @@ public partial class MainWindow : Window
                     new TextBlock
                     {
                         Text = message,
-                        TextWrapping = Avalonia.Media.TextWrapping.Wrap
+                        TextWrapping = TextWrapping.Wrap
                     },
                     
                     new Button
@@ -395,4 +453,6 @@ public partial class MainWindow : Window
 
         await dialog.ShowDialog(this);
     }
+
+    private sealed record SurfaceOption(SurfaceObject Surface, string Label);
 }

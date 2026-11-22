@@ -40,6 +40,26 @@
             <Setter Property="MaxWidth" Value="16"/>
             <Setter Property="MaxHeight" Value="16"/>
         </Style>
+        
+        <Style Selector="ComboBox">
+            <Setter Property="Background" Value="#F5F6F8"/>
+            <Setter Property="BorderBrush" Value="#E1E4E8"/>
+            <Setter Property="BorderThickness" Value="1"/>
+            <Setter Property="CornerRadius" Value="5"/>
+            <Setter Property="Height" Value="28"/>
+            <Setter Property="Padding" Value="8,4"/>
+            <Setter Property="FontSize" Value="11"/>
+            <Setter Property="FontWeight" Value="SemiBold"/>
+            <Setter Property="Foreground" Value="#343B48"/>
+            <Setter Property="HorizontalAlignment" Value="Stretch"/>
+            <Setter Property="VerticalContentAlignment" Value="Center"/>
+            <Setter Property="Cursor" Value="Hand"/>
+        </Style>
+
+        <Style Selector="ComboBox:pointerover /template/ Border#Background">
+            <Setter Property="Background" Value="#ECEEF2"/>
+            <Setter Property="BorderBrush" Value="#D0D5DD"/>
+        </Style>
     </Window.Styles>
     
     <Grid RowDefinitions="Auto, *, Auto" ColumnDefinitions="260, *">
@@ -265,6 +285,9 @@
                                    FontSize="11" FontWeight="Bold"
                                    Foreground="#697386"
                                    Margin="0,3"/>
+                        
+                        <ComboBox x:Name="SurfaceSelector"
+                                  SelectionChanged="OnSurfaceSelectionChanged"/>
                         
                         <Grid ColumnDefinitions="*,Auto">
                             <RadioButton x:Name="SolidColorRadio"

@@ -16,8 +16,8 @@ public class TriangleRasterizer(FrameBuffer frameBuffer, ZBuffer depthBuffer)
     /// </summary>
     public void DrawTriangle(
         ScreenVertex a, ScreenVertex b, ScreenVertex c,
-        Material material, Light light, bool enableNormalMapping,
-        RenderTile tile)
+        Material material, Light light,
+        SceneSettings settings, RenderTile tile)
     {
         _edgeTable.Initialize(a, b, c);
 
@@ -34,8 +34,8 @@ public class TriangleRasterizer(FrameBuffer frameBuffer, ZBuffer depthBuffer)
                     _scanlineFiller.FillSpan(
                         y, edges[i].CurrentX, edges[i + 1].CurrentX,
                         a, b, c,
-                        material, light, enableNormalMapping,
-                        tile
+                        material, light,
+                        settings, tile
                     );
                 }
             }

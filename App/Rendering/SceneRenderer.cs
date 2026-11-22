@@ -81,7 +81,8 @@ public class SceneRenderer : IDisposable
                 var projected = new ProjectedTriangle(
                     ProjectToScreen(triangle.A, center, scale),
                     ProjectToScreen(triangle.B, center, scale),
-                    ProjectToScreen(triangle.C, center, scale)
+                    ProjectToScreen(triangle.C, center, scale),
+                    surface.Material
                 );
 
                 AssignTriangleToTiles(projected, tiles);
@@ -98,9 +99,8 @@ public class SceneRenderer : IDisposable
                 {
                     rasterizer.DrawTriangle(
                         triangle.A, triangle.B, triangle.C,
-                        scene.Material, scene.Light,
-                        scene.Settings.EnableNormalMapping,
-                        tile
+                        triangle.Material, scene.Light,
+                        scene.Settings, tile
                     );
                 }
             });

@@ -9,7 +9,7 @@ public static class LightingCalculator
     public static Vector3 CalculateColor(
         Vector3 position, Vector3 normal, 
         Vector3 objectColor, 
-        Material material, Light light)
+        Light light, SceneSettings settings)
     {
         normal = NormalizeOrDefault(normal);
         
@@ -31,13 +31,13 @@ public static class LightingCalculator
             );
             
             float vDotR = MathF.Max(0f, Vector3.Dot(viewDirection, reflectionDirection));
-            float shininess = Math.Clamp(material.Shininess, 1f, 100f);
+            float shininess = Math.Clamp(settings.Shininess, 1f, 100f);
             
             specular = MathF.Pow(vDotR, shininess);
         }
         
-        float diffuse = Math.Clamp(material.Diffuse, 0f, 1f);
-        float specularStrength = Math.Clamp(material.Specular, 0f, 1f);
+        float diffuse = Math.Clamp(settings.Diffuse, 0f, 1f);
+        float specularStrength = Math.Clamp(settings.Specular, 0f, 1f);
 
         const float ambient = 0.1f;
         

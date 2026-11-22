@@ -10,8 +10,8 @@ public class ScanlineFiller(FrameBuffer frameBuffer, ZBuffer depthBuffer)
     public void FillSpan(
         int y, float leftX, float rightX,
         ScreenVertex a, ScreenVertex b, ScreenVertex c,
-        Material material, Light light, bool enableNormalMapping,
-        RenderTile tile)
+        Material material, Light light,
+        SceneSettings settings, RenderTile tile)
     {
         float deltaX = rightX - leftX;
 
@@ -44,7 +44,7 @@ public class ScanlineFiller(FrameBuffer frameBuffer, ZBuffer depthBuffer)
             
             var pixel = new PixelAttributes(u, v, position, normal, tangentU, tangentV);
             
-            var color = PixelShader.Shade(pixel, material, light, enableNormalMapping);
+            var color = PixelShader.Shade(pixel, material, light, settings);
             frameBuffer.SetPixel(x, y, color);
         }
     }
