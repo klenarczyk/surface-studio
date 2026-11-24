@@ -227,11 +227,11 @@
                                 Cursor="Hand"
                                 ValueChanged="OnLightingChanged"/>
                         
-                        <Grid ColumnDefinitions="*,Auto">
-                            <CheckBox x:Name="AnimateLightCheck"
-                                      Content="Animate light"
+                        <Grid ColumnDefinitions="*,Auto" Margin="0, 0, 0, 12">
+                            <CheckBox x:Name="ShowLightPathCheck"
+                                      Content="Show light path"
                                       IsChecked="False" Cursor="Hand"
-                                      IsCheckedChanged="OnAnimationToggleClick" />
+                                      IsCheckedChanged="OnShowLightPathChanged" />
                             
                             <Border Grid.Column="1"
                                     Background="#F5F6F8" BorderBrush="#E1E4E8"
@@ -266,6 +266,11 @@
                                 TickFrequency="1" IsSnapToTickEnabled="True"
                                 Cursor="Hand"
                                 ValueChanged="OnLightHeightChanged"/>
+                        
+                        <CheckBox x:Name="AnimateLightCheck"
+                                  Content="Animate light"
+                                  IsChecked="False" Cursor="Hand"
+                                  IsCheckedChanged="OnAnimationToggleClick" />
                         
                     </StackPanel>
                     

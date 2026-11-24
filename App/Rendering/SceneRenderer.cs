@@ -15,6 +15,7 @@ namespace App.Rendering;
 public class SceneRenderer : IDisposable
 {
     private static readonly Color BackgroundColor = Color.Parse("#F0F2F5");
+    private const float LightOverlayZ = -100f;
     
     private FrameBuffer? _frameBuffer;
     private ZBuffer? _zBuffer;
@@ -145,6 +146,11 @@ public class SceneRenderer : IDisposable
             }
         }
             
+        if (scene.Settings.ShowLightPath)
+        {
+            DrawLightPath(scene.Light, center, scale);
+        }
+        
         _frameBuffer.CopyPixelsToBitmap();
     }
     
@@ -234,4 +240,37 @@ public class SceneRenderer : IDisposable
             tile.Triangles.Add(triangle);
         }
     }
+
+    private void DrawLightPath(Light light, Vector3 center, float scale)
+    {
+        if (_rasterizer is null) return;
+
+        const int segments = 64;
+
+        var pathColor = Colors.LightSlateGray;
+        var lightColor = Colors.DarkOrange;
+
+        var prev = ProjectOverlayPoint(light.AnimationPath.Evaluate(0f), center, scale);
+        var first = prev;
+
+        for (var i = 1; i <= segments; i++)
+        {
+            float t = i / (float)segments;
+            var current = ProjectOverlayPoint(light.AnimationPath.Evaluate(t), center, scale);
+
+            _rasterizer.DrawLine(prev, current, pathColor);
+            prev = current;
+        }
+
+        _rasterizer.DrawLine(prev, first, pathColor);
+
+        var lightScreen = ProjectOverlayPoint(light.Position, center, scale);
+        var cx = (int)MathF.Round(lightScreen.X);
+        var cy = (int)MathF.Round(lightScreen.Y);
+
+        _rasterizer.DrawCircle(cx, cy, 5, lightColor);
+    }
+
+    private ScreenVertex ProjectOverlayPoint(Vector3 point, Vector3 center, float scale)
+        => ProjectToScreen(point with { Z = LightOverlayZ }, center, scale);
 }

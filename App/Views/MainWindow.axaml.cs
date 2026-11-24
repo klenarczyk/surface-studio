@@ -203,6 +203,14 @@ public partial class MainWindow : Window
         else _stopwatch.Stop();
     }
     
+    private void OnShowLightPathChanged(object? sender, RoutedEventArgs e)
+    {
+        if (Canvas.Scene is null) return;
+
+        Canvas.Scene.Settings.ShowLightPath = ShowLightPathCheck.IsChecked == true;
+        Canvas.InvalidateVisual();
+    }
+    
     private void OnEditLightPathClick(object? sender, RoutedEventArgs e)
     {
         if (Canvas.Scene is null) return;

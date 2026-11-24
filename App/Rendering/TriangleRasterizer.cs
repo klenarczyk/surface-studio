@@ -93,4 +93,44 @@ public class TriangleRasterizer(FrameBuffer frameBuffer, ZBuffer depthBuffer)
             depth += depthStep;
         }
     }
+    
+    /// <summary>
+    /// Draws a filled circle at the given screen center using the midpoint circle algorithm.
+    /// </summary>
+    public void DrawCircle(int cx, int cy, int radius, Color color)
+    {
+        if (radius <= 0) return;
+
+        int x = radius;
+        var y = 0;
+        int err = 1 - x;
+
+        while (x >= y)
+        {
+            DrawHorizontalSpan(cx - x, cx + x, cy + y, color);
+            DrawHorizontalSpan(cx - x, cx + x, cy - y, color);
+            DrawHorizontalSpan(cx - y, cx + y, cy + x, color);
+            DrawHorizontalSpan(cx - y, cx + y, cy - x, color);
+
+            y++;
+
+            if (err < 0)
+            {
+                err += 2 * y + 1;
+            }
+            else
+            {
+                x--;
+                err += 2 * (y - x + 1);
+            }
+        }
+    }
+
+    private void DrawHorizontalSpan(int startX, int endX, int y, Color color)
+    {
+        if (startX > endX) (startX, endX) = (endX, startX);
+
+        for (int x = startX; x <= endX; x++)
+            frameBuffer.SetPixel(x, y, color);
+    }
 }

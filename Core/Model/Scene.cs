@@ -20,6 +20,8 @@ public class SceneSettings
     public bool ShowBezierPolygons { get; set; } = true;
     public bool ShowTriangleMesh { get; set; } = true;
     public bool ShowFilledTriangles { get; set; } = true;
+
+    public bool ShowLightPath { get; set; }
     
     public float Diffuse { get; set; } = 0.7f;
     public float Specular { get; set; } = 0.3f;
