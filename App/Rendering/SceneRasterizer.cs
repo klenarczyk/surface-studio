@@ -5,7 +5,7 @@ using Avalonia.Media;
 using Core.Model;
 
 namespace App.Rendering;
-public class TriangleRasterizer(FrameBuffer frameBuffer, ZBuffer depthBuffer)
+public class SceneRasterizer(FrameBuffer frameBuffer, ZBuffer depthBuffer)
 {
     private readonly EdgeTable _edgeTable = new();
     private readonly ScanlineFiller _scanlineFiller = new(frameBuffer, depthBuffer);
@@ -126,6 +126,8 @@ public class TriangleRasterizer(FrameBuffer frameBuffer, ZBuffer depthBuffer)
         }
     }
 
+    // -
+    
     private void DrawHorizontalSpan(int startX, int endX, int y, Color color)
     {
         if (startX > endX) (startX, endX) = (endX, startX);

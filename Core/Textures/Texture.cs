@@ -53,4 +53,34 @@ public class Texture
 
         return Vector3.Lerp(top, bottom, ty);
     }
+    
+    // -
+    
+    public static Texture CreateCheckerboard()
+    {
+        var cA = new Vector3(0.92f, 0.92f, 0.92f);
+        var cB = new Vector3(0.22f, 0.24f, 0.28f);
+
+        const int width = 256;
+        const int height = 256;
+        
+        const int cellW = width / 8;
+        const int cellH = height / 8;
+
+        var pixels = new Vector3[width * height];
+
+        for (var y = 0; y < height; y++)
+        {
+            int cy = y / cellH;
+            int rowOffset = y * width;
+
+            for (var x = 0; x < width; x++)
+            {
+                int cx = x / cellW;
+                pixels[rowOffset + x] = (cx + cy) % 2 == 0 ? cA : cB;
+            }
+        }
+
+        return new Texture(width, height, pixels);
+    }
 }

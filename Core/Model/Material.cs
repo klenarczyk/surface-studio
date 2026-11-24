@@ -9,9 +9,9 @@ public class Material
     public bool EnableNormalMapping { get; set; }
     
     public Vector3 Color { get; set; } = Vector3.One;
-    
-    public string? TextureName { get; set; }
-    public Texture? Texture { get; set; }
+
+    public string? TextureName { get; set; } = "Default";
+    public Texture? Texture { get; set; } = Texture.CreateCheckerboard();
     
     public string? NormalMapName { get; set; }
     public NormalMap? NormalMap { get; set; }

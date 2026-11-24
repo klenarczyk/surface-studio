@@ -10,18 +10,21 @@ namespace App.Views;
 
 public partial class LightPathEditorWindow : Window
 {
-    private readonly Light _light;
-    private readonly LightAnimationController _animation;
-    private readonly LightPathEditorCanvas _editorCanvas;
+    private readonly Light? _light;
+    private readonly LightAnimationController? _animation;
+    private readonly LightPathEditorCanvas? _editorCanvas;
 
-    private readonly Vector3[] _initialPoints;
+    private readonly Vector3[] _initialPoints = [];
 
     public event Action? PathChanged;
 
-    public LightPathEditorWindow(Light light, LightAnimationController animation)
+    public LightPathEditorWindow()
     {
         InitializeComponent();
-
+    }
+    
+    public LightPathEditorWindow(Light light, LightAnimationController animation) : this()
+    {
         _light = light;
         _animation = animation;
 
@@ -33,19 +36,23 @@ public partial class LightPathEditorWindow : Window
 
     public void RefreshLightPosition()
     {
-        _editorCanvas.InvalidateVisual();
+        _editorCanvas?.InvalidateVisual();
     }
     
     // ---
     
     private void OnCurveChanged()
     {
+        if (_light is null || _animation is null) return;
+        
         _animation.RefreshPosition(_light);
         PathChanged?.Invoke();
     }
 
     private void OnResetClick(object? sender, RoutedEventArgs e)
     {
+        if (_light is null || _animation is null || _editorCanvas is null) return;
+        
         var points = _light.AnimationPath.ControlPoints;
 
         points.Clear();

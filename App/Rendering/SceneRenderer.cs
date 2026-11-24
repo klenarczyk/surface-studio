@@ -19,7 +19,7 @@ public class SceneRenderer : IDisposable
     
     private FrameBuffer? _frameBuffer;
     private ZBuffer? _zBuffer;
-    private TriangleRasterizer? _rasterizer;
+    private SceneRasterizer? _rasterizer;
     
     public void Draw(DrawingContext context, Rect bounds)
         => _frameBuffer?.Draw(context, bounds);
@@ -91,7 +91,7 @@ public class SceneRenderer : IDisposable
             
             Parallel.ForEach(tiles, tile =>
             {
-                var rasterizer = new TriangleRasterizer(
+                var rasterizer = new SceneRasterizer(
                     _frameBuffer!,
                     _zBuffer!
                 );
@@ -174,7 +174,7 @@ public class SceneRenderer : IDisposable
         
         _frameBuffer = new FrameBuffer(width, height);
         _zBuffer = new ZBuffer(width, height);
-        _rasterizer = new TriangleRasterizer(_frameBuffer, _zBuffer);
+        _rasterizer = new SceneRasterizer(_frameBuffer, _zBuffer);
     }
     
     private ScreenVertex ProjectToScreen(Vector3 position, Vector3 center, float scale)
@@ -241,6 +241,8 @@ public class SceneRenderer : IDisposable
         }
     }
 
+    // -
+    
     private void DrawLightPath(Light light, Vector3 center, float scale)
     {
         if (_rasterizer is null) return;
