@@ -1,18 +1,18 @@
-﻿using Core.Model;
+﻿using System.Numerics;
+using Core.Model;
 
 namespace Core.Algorithms;
 
 public class LightAnimationController
 {
     private const float Speed = 0.1f;
-    private float _progress;
-
+    
     public void Update(float deltaTime, Light light)
     {
         if (!light.IsAnimating) return;
         
-        _progress += Speed * deltaTime;
-        _progress %= 1f;
+        light.AnimationProgress += Speed * deltaTime;
+        light.AnimationProgress %= 1f;
 
         UpdatePosition(light);
     }
@@ -24,15 +24,15 @@ public class LightAnimationController
     
     public void ResetProgress(Light light)
     {
-        _progress = 0f;
+        light.AnimationProgress = 0f;
         UpdatePosition(light);
     }
-
+    
     // -
     
     private void UpdatePosition(Light light)
     {
-        var position = light.AnimationPath.Evaluate(_progress);
+        var position = light.AnimationPath.Evaluate(light.AnimationProgress);
         light.Position = position with { Z = light.Height };
     }
 }

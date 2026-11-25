@@ -1,9 +1,12 @@
 ﻿using System;
+using System.Collections.Generic;
 using System.Numerics;
 using Avalonia;
 using Avalonia.Controls;
 using Avalonia.Input;
 using Avalonia.Media;
+using Core.Algorithms;
+using Core.Geometry;
 using Core.Model;
 
 namespace App.Controls;
@@ -25,9 +28,25 @@ public class LightPathEditorCanvas : ContentControl
     private static readonly Pen PointPen = new(Brushes.White, 1.5);
     private static readonly Pen LightPen = new(Brushes.Black, 1.5);
     
+    private static readonly Pen HelperLinePen = new(Brushes.LightCoral, 1.0, DashStyle.Dash);
+    private static readonly Pen DivisionCrossPen = new(Brushes.LightCoral, 1.5);
+    private static readonly Pen MidpointCrossPen = new(Brushes.LightCoral, 1.6);
+
+    private const double CrossSize = 4.0;
+    
+    private static readonly Color[] SegmentColors =
+    [
+        Color.FromRgb(0xE1, 0x1D, 0x48),
+        Color.FromRgb(0xEA, 0x58, 0x0C),
+        Color.FromRgb(0x16, 0xA3, 0x4A),
+        Color.FromRgb(0x08, 0x91, 0xB2),
+        Color.FromRgb(0x25, 0x63, 0xEB),
+        Color.FromRgb(0x7C, 0x3A, 0xED)
+    ];
+    
     private readonly Light _light;
     private readonly Action _onCurveChanged;
-
+    
     private int _selectedPoint = -1;
     
     public LightPathEditorCanvas(Light light, Action onCurveChanged)
@@ -65,18 +84,25 @@ public class LightPathEditorCanvas : ContentControl
                 WorldToScreen(points[i + 1])
             );
         }
-        
-        const int samples = 64;
 
-        var previous = WorldToScreen(_light.AnimationPath.Evaluate(0f));
-
-        for (var i = 1; i <= samples; i++)
+        if (_light.AnimationPath.UseBSpline)
         {
-            float t = (float)i / samples;
-            var current = WorldToScreen(_light.AnimationPath.Evaluate(t));
+            DrawBSplineSegments(context, points);
+        }
+        else
+        {
+            const int samples = 64;
 
-            context.DrawLine(CurvePen, previous, current);
-            previous = current;
+            var previous = WorldToScreen(_light.AnimationPath.Evaluate(0f));
+
+            for (var i = 1; i <= samples; i++)
+            {
+                float t = (float)i / samples;
+                var current = WorldToScreen(_light.AnimationPath.Evaluate(t));
+
+                context.DrawLine(CurvePen, previous, current);
+                previous = current;
+            }
         }
         
         for (var i = 0; i < points.Count - 1; i++)
@@ -94,17 +120,59 @@ public class LightPathEditorCanvas : ContentControl
                 PointRadius, PointRadius
             );
         }
-        
-        var lightPosition = WorldToScreen(_light.Position);
 
-        context.DrawEllipse(
-            Brushes.Orange,
-            LightPen,
-            lightPosition,
-            7, 7
-        );
+        var lightPositions = _light.GetPositions(_light.AnimationProgress);
+
+        foreach (var pos in lightPositions)
+        {
+            context.DrawEllipse(
+                Brushes.Orange,
+                LightPen,
+                WorldToScreen(pos),
+                7, 7
+            );
+        }
     }
 
+    private void DrawBSplineSegments(DrawingContext context, IReadOnlyList<Vector3> controlPoints)
+    {
+        var segments = BezierCurve.ToClosedBSplineBezierSegments(controlPoints);
+        const int stepsPerSegment = 32;
+
+        for (var s = 0; s < segments.Count; s++)
+        {
+            var seg = segments[s];
+
+            var sp0 = WorldToScreen(seg.P0);
+            var sp1 = WorldToScreen(seg.P1);
+            var sp2 = WorldToScreen(seg.P2);
+            var sp3 = WorldToScreen(seg.P3);
+            
+            context.DrawLine(HelperLinePen, sp0, sp1);
+            context.DrawLine(HelperLinePen, sp1, sp2);
+            context.DrawLine(HelperLinePen, sp2, sp3);
+            
+            var color = SegmentColors[s % SegmentColors.Length];
+            var curvePen = new Pen(new SolidColorBrush(color), 2.5);
+
+            var prev = WorldToScreen(seg.Evaluate(0f));
+            for (var i = 1; i <= stepsPerSegment; i++)
+            {
+                float t = i / (float)stepsPerSegment;
+                var curr = WorldToScreen(seg.Evaluate(t));
+                context.DrawLine(curvePen, prev, curr);
+                prev = curr;
+            }
+            
+            DrawCross(context, sp1, DivisionCrossPen, CrossSize);
+            DrawCross(context, sp2, DivisionCrossPen, CrossSize);
+            DrawCross(context, sp0, MidpointCrossPen, CrossSize);
+            DrawCross(context, sp3, MidpointCrossPen, CrossSize);
+        }
+    }
+
+    // -
+    
     private void OnPointerPressed(object? sender, PointerPressedEventArgs e)
     {
         if (!e.GetCurrentPoint(this).Properties.IsLeftButtonPressed) return;
@@ -207,5 +275,19 @@ public class LightPathEditorCanvas : ContentControl
         var y = (float)(centerY - (position.Y - Bounds.Height / 2) / scale);
 
         return new Vector3(x, y, 0);
+    }
+    
+    private static void DrawCross(DrawingContext context, Point center, Pen pen, double size)
+    {
+        context.DrawLine(
+            pen,
+            new Point(center.X - size, center.Y - size),
+            new Point(center.X + size, center.Y + size)
+        );
+        context.DrawLine(
+            pen,
+            new Point(center.X - size, center.Y + size),
+            new Point(center.X + size, center.Y - size)
+        );
     }
 }

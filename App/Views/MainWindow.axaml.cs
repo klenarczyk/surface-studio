@@ -140,6 +140,45 @@ public partial class MainWindow : Window
 
     // - Lighting -
     
+    private void OnLightCountChanged(object? sender, RangeBaseValueChangedEventArgs e)
+    {
+        if (Canvas.Scene is null) return;
+
+        var count = (int)Math.Round(LightCountSlider.Value);
+        LightCountValueText.Text = count.ToString();
+
+        Canvas.Scene.Light.LightCount = count;
+        _lightAnimation.RefreshPosition(Canvas.Scene.Light);
+        Canvas.InvalidateVisual();
+        _lightPathEditor?.RefreshLightPosition();
+    }
+    
+    private void OnLightTypeChanged(object? sender, RoutedEventArgs e)
+    {
+        if (Canvas.Scene is null) return;
+
+        if (InfinityLightRadio.IsChecked == true)
+            Canvas.Scene.Light.Type = LightType.Infinity;
+        else if (ReflectorLightRadio.IsChecked == true)
+            Canvas.Scene.Light.Type = LightType.Reflector;
+        else
+            Canvas.Scene.Light.Type = LightType.Point;
+
+        Canvas.InvalidateVisual();
+        _lightPathEditor?.RefreshLightPosition();
+    }
+
+    private void OnReflectorIntensityChanged(object? sender, RangeBaseValueChangedEventArgs e)
+    {
+        if (Canvas?.Scene is null) return;
+
+        var exponent = (float)Math.Round(ReflectorIntensitySlider.Value);
+        ReflectorIntensityValueText.Text = exponent.ToString("0");
+        Canvas.Scene.Light.ReflectorExponent = exponent;
+
+        Canvas.InvalidateVisual();
+    }
+    
     private void OnLightingChanged(object? sender, RangeBaseValueChangedEventArgs e)
     {
         if (Canvas.Scene is null) return;

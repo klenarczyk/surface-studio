@@ -41,6 +41,18 @@ public partial class LightPathEditorWindow : Window
     
     // ---
     
+    private void OnUseBSplineChanged(object? sender, RoutedEventArgs e)
+    {
+        if (_light is null || _editorCanvas is null) return;
+
+        bool useBSpline = UseBSplineCheck.IsChecked == true;
+        _light.AnimationPath.UseBSpline = useBSpline;
+
+        _animation?.RefreshPosition(_light);
+        _editorCanvas.InvalidateVisual();
+        PathChanged?.Invoke();
+    }
+    
     private void OnCurveChanged()
     {
         if (_light is null || _animation is null) return;

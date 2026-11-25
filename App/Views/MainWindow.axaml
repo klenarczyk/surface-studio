@@ -157,6 +157,59 @@
                                    Foreground="#697386"
                                    Margin="0,3"/>
                         
+                        <Grid ColumnDefinitions="*,Auto">
+                            <TextBlock Text="Light count"
+                                       FontSize="12" Foreground="#1e1e1e"
+                                       VerticalAlignment="Center"/>
+
+                            <TextBlock x:Name="LightCountValueText"
+                                       Grid.Column="1"
+                                       Text="1" FontSize="11"
+                                       FontWeight="SemiBold"
+                                       Foreground="#697386"/>
+                        </Grid>
+
+                        <Slider x:Name="LightCountSlider" Value="1"
+                                Minimum="1" Maximum="4"
+                                TickFrequency="1" IsSnapToTickEnabled="True"
+                                Cursor="Hand"
+                                ValueChanged="OnLightCountChanged"/>
+                        
+                        <StackPanel Spacing="4">
+                            <RadioButton x:Name="InfinityLightRadio"
+                                         Content="Infinity" GroupName="LightTypeGroup"
+                                         Cursor="Hand"
+                                         IsCheckedChanged="OnLightTypeChanged"/>
+
+                            <RadioButton x:Name="PointLightRadio"
+                                         Content="Point" GroupName="LightTypeGroup"
+                                         IsChecked="True" Cursor="Hand"
+                                         IsCheckedChanged="OnLightTypeChanged"/>
+
+                            <RadioButton x:Name="ReflectorLightRadio"
+                                         Content="Reflector" GroupName="LightTypeGroup"
+                                         Cursor="Hand"
+                                         IsCheckedChanged="OnLightTypeChanged"/>
+                        </StackPanel>
+
+                        <Grid ColumnDefinitions="*,Auto">
+                            <TextBlock Text="Reflector intensity"
+                                       FontSize="12" Foreground="#1e1e1e"
+                                       VerticalAlignment="Center"/>
+
+                            <TextBlock x:Name="ReflectorIntensityValueText"
+                                       Grid.Column="1"
+                                       Text="32" FontSize="11"
+                                       FontWeight="SemiBold"
+                                       Foreground="#697386"/>
+                        </Grid>
+
+                        <Slider x:Name="ReflectorIntensitySlider" Value="32"
+                                Minimum="5" Maximum="100"
+                                TickFrequency="1" IsSnapToTickEnabled="True"
+                                Cursor="Hand"
+                                ValueChanged="OnReflectorIntensityChanged"/>
+                        
                         <Grid ColumnDefinitions="*,Auto" Margin="0, 0, 0, 12">
                             <TextBlock Text="Light color"
                                        FontSize="12" Foreground="#1e1e1e"

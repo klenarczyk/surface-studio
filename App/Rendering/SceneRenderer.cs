@@ -7,6 +7,7 @@ using App.Rendering.Geometry;
 using App.Rendering.Rasterization;
 using Avalonia;
 using Avalonia.Media;
+using Core.Algorithms;
 using Core.Geometry;
 using Core.Model;
 
@@ -247,30 +248,77 @@ public class SceneRenderer : IDisposable
     {
         if (_rasterizer is null) return;
 
-        const int segments = 64;
-
         var pathColor = Colors.LightSlateGray;
         var lightColor = Colors.DarkOrange;
 
-        var prev = ProjectOverlayPoint(light.AnimationPath.Evaluate(0f), center, scale);
-        var first = prev;
-
-        for (var i = 1; i <= segments; i++)
+        if (light.AnimationPath.UseBSpline)
         {
-            float t = i / (float)segments;
-            var current = ProjectOverlayPoint(light.AnimationPath.Evaluate(t), center, scale);
+            var segments = light.AnimationPath.GetBSplineSegments();
+            const int stepsPerSegment = 24;
 
-            _rasterizer.DrawLine(prev, current, pathColor);
-            prev = current;
+            for (var s = 0; s < segments.Count; s++)
+            {
+                var seg = segments[s];
+                var prev = ProjectOverlayPoint(seg.Evaluate(0f), center, scale);
+
+                for (var i = 1; i <= stepsPerSegment; i++)
+                {
+                    float t = i / (float)stepsPerSegment;
+                    var current = ProjectOverlayPoint(seg.Evaluate(t), center, scale);
+
+                    _rasterizer.DrawLine(prev, current, pathColor);
+                    prev = current;
+                }
+            }
+        }
+        else
+        {
+            const int segments = 64;
+
+            var prev = ProjectOverlayPoint(light.AnimationPath.Evaluate(0f), center, scale);
+            var first = prev;
+
+            for (var i = 1; i <= segments; i++)
+            {
+                float t = i / (float)segments;
+                var current = ProjectOverlayPoint(light.AnimationPath.Evaluate(t), center, scale);
+
+                _rasterizer.DrawLine(prev, current, pathColor);
+                prev = current;
+            }
+
+            _rasterizer.DrawLine(prev, first, pathColor);
         }
 
-        _rasterizer.DrawLine(prev, first, pathColor);
+        if (light.Type == LightType.Infinity)
+        {
+            var centerScreen = ProjectOverlayPoint(Vector3.Zero, center, scale);
+            var cx = (int)MathF.Round(centerScreen.X);
+            var cy = (int)MathF.Round(centerScreen.Y);
 
-        var lightScreen = ProjectOverlayPoint(light.Position, center, scale);
-        var cx = (int)MathF.Round(lightScreen.X);
-        var cy = (int)MathF.Round(lightScreen.Y);
+            _rasterizer.DrawCircle(cx, cy, 6, lightColor);
+            return;
+        }
 
-        _rasterizer.DrawCircle(cx, cy, 5, lightColor);
+        var positions = light.GetPositions(light.AnimationProgress);
+
+        foreach (var pos in positions)
+        {
+            var lightScreen = ProjectOverlayPoint(pos, center, scale);
+            var cx = (int)MathF.Round(lightScreen.X);
+            var cy = (int)MathF.Round(lightScreen.Y);
+
+            _rasterizer.DrawCircle(cx, cy, 5, lightColor);
+        }
+
+        foreach (var pos in positions)
+        {
+            var lightScreen = ProjectOverlayPoint(pos, center, scale);
+            var cx = (int)MathF.Round(lightScreen.X);
+            var cy = (int)MathF.Round(lightScreen.Y);
+
+            _rasterizer.DrawCircle(cx, cy, 5, lightColor);
+        }
     }
 
     private ScreenVertex ProjectOverlayPoint(Vector3 point, Vector3 center, float scale)

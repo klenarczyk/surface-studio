@@ -18,6 +18,8 @@ public class ScanlineFiller(FrameBuffer frameBuffer, ZBuffer depthBuffer)
         if (deltaX < 1e-6f)
             return;
 
+        var lightPositions = light.GetPositions(light.AnimationProgress);
+
         int startX = Math.Max(tile.X, (int)MathF.Ceiling(leftX - 0.5f));
         int endX = Math.Min(tile.X + tile.Width, (int)MathF.Ceiling(rightX - 0.5f));
 
@@ -32,19 +34,19 @@ public class ScanlineFiller(FrameBuffer frameBuffer, ZBuffer depthBuffer)
 
             if (!depthBuffer.TrySetDepth(x, y, z))
                 continue;
-            
+
             float u = w0 * a.U + w1 * b.U + w2 * c.U;
             float v = w0 * a.V + w1 * b.V + w2 * c.V;
-            
+
             var position = w0 * a.WorldPosition + w1 * b.WorldPosition + w2 * c.WorldPosition;
             var normal = w0 * a.Normal + w1 * b.Normal + w2 * c.Normal;
-            
+
             var tangentU = w0 * a.TangentU + w1 * b.TangentU + w2 * c.TangentU;
             var tangentV = w0 * a.TangentV + w1 * b.TangentV + w2 * c.TangentV;
-            
+
             var pixel = new PixelAttributes(u, v, position, normal, tangentU, tangentV);
-            
-            var color = PixelShader.Shade(pixel, material, light, settings);
+
+            var color = PixelShader.Shade(pixel, material, light, settings, lightPositions);
             frameBuffer.SetPixel(x, y, color);
         }
     }
